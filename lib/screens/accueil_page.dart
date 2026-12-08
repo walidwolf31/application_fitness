@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'exercice_page.dart';
 import 'programmes_page.dart';
 
 class AccueilPage extends StatelessWidget {
@@ -33,6 +34,19 @@ class AccueilPage extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(
                   builder: (_) => const ProgrammesPage(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.directions_run),
+            label: const Text('Exercice du jour'),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ExercicePage(),
                 ),
               );
             },
