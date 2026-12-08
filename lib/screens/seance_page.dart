@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'recuperation_page.dart';
+import 'seance_terminee_page.dart';
 
 class SeancePage extends StatefulWidget {
   const SeancePage({super.key, required this.nomExercice});
@@ -56,6 +57,22 @@ class _SeancePageState extends State<SeancePage> {
     );
   }
 
+  void _terminerSeance() {
+    _arreterChronometre();
+    final nomExercice = widget.nomExercice;
+    final duree = _chronometre.elapsed;
+
+    Navigator.pushReplacement<void, void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => SeanceTermineePage(
+          nomExercice: nomExercice,
+          duree: duree,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _arreterChronometre();
@@ -71,16 +88,19 @@ class _SeancePageState extends State<SeancePage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Séance en cours')),
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
           children: [
             Text(
               widget.nomExercice,
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
             Text(
               '$minutes:$secondes',
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.displayMedium,
             ),
             const SizedBox(height: 24),
@@ -92,6 +112,11 @@ class _SeancePageState extends State<SeancePage> {
             OutlinedButton(
               onPressed: _ouvrirRecuperation,
               child: const Text('Prendre une pause'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _terminerSeance,
+              child: const Text('Terminer la séance'),
             ),
           ],
         ),
