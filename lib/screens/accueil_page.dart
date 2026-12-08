@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'exercice_page.dart';
 import 'programmes_page.dart';
+import 'statistiques_page.dart';
 
 class AccueilPage extends StatelessWidget {
   const AccueilPage({super.key});
@@ -47,6 +48,19 @@ class AccueilPage extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(
                   builder: (_) => const ExercicePage(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.bar_chart),
+            label: const Text('Statistiques'),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const StatistiquesPage(),
                 ),
               );
             },

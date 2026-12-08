@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../services/historique_seances.dart';
 import 'recuperation_page.dart';
 import 'seance_terminee_page.dart';
 
@@ -61,6 +62,8 @@ class _SeancePageState extends State<SeancePage> {
     _arreterChronometre();
     final nomExercice = widget.nomExercice;
     final duree = _chronometre.elapsed;
+
+    historiqueSeances.ajouter(duree);
 
     Navigator.pushReplacement<void, void>(
       context,
