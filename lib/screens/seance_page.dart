@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'recuperation_page.dart';
+
 class SeancePage extends StatefulWidget {
   const SeancePage({super.key, required this.nomExercice});
 
@@ -28,21 +30,35 @@ class _SeancePageState extends State<SeancePage> {
     });
   }
 
+  void _arreterChronometre() {
+    _minuteur?.cancel();
+    _chronometre.stop();
+  }
+
   void _basculerPause() {
     setState(() {
       if (_chronometre.isRunning) {
-        _chronometre.stop();
-        _minuteur?.cancel();
+        _arreterChronometre();
       } else {
         _demarrerChronometre();
       }
     });
   }
 
+  void _ouvrirRecuperation() {
+    setState(_arreterChronometre);
+
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const RecuperationPage(),
+      ),
+    );
+  }
+
   @override
   void dispose() {
-    _minuteur?.cancel();
-    _chronometre.stop();
+    _arreterChronometre();
     super.dispose();
   }
 
@@ -71,6 +87,11 @@ class _SeancePageState extends State<SeancePage> {
             FilledButton(
               onPressed: _basculerPause,
               child: Text(_chronometre.isRunning ? 'Pause' : 'Reprendre'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _ouvrirRecuperation,
+              child: const Text('Prendre une pause'),
             ),
           ],
         ),
