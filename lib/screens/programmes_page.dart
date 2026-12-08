@@ -8,7 +8,7 @@ class ProgrammesPage extends StatefulWidget {
 }
 
 class _ProgrammesPageState extends State<ProgrammesPage> {
-  final List<String> _programmes = [
+  static final List<String> _programmes = [
     'Haut du corps',
     'Bas du corps',
     'Cardio',
