@@ -27,6 +27,21 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
     });
   }
 
+  Future<void> _modifierProgramme(int index) async {
+    final nom = await showDialog<String>(
+      context: context,
+      builder: (_) => _FormulaireProgramme(
+        nomInitial: _programmes[index],
+      ),
+    );
+
+    if (nom == null || !mounted) return;
+
+    setState(() {
+      _programmes[index] = nom;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,6 +54,11 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
             child: ListTile(
               leading: const Icon(Icons.fitness_center),
               title: Text(_programmes[index]),
+              trailing: IconButton(
+                icon: const Icon(Icons.edit),
+                tooltip: 'Modifier le programme',
+                onPressed: () => _modifierProgramme(index),
+              ),
             ),
           );
         },
@@ -53,7 +73,9 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
 }
 
 class _FormulaireProgramme extends StatefulWidget {
-  const _FormulaireProgramme();
+  const _FormulaireProgramme({this.nomInitial});
+
+  final String? nomInitial;
 
   @override
   State<_FormulaireProgramme> createState() => _FormulaireProgrammeState();
@@ -61,7 +83,13 @@ class _FormulaireProgramme extends StatefulWidget {
 
 class _FormulaireProgrammeState extends State<_FormulaireProgramme> {
   final _formKey = GlobalKey<FormState>();
-  final _nomController = TextEditingController();
+  late final TextEditingController _nomController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nomController = TextEditingController(text: widget.nomInitial);
+  }
 
   @override
   void dispose() {
@@ -77,8 +105,12 @@ class _FormulaireProgrammeState extends State<_FormulaireProgramme> {
 
   @override
   Widget build(BuildContext context) {
+    final modification = widget.nomInitial != null;
+
     return AlertDialog(
-      title: const Text('Nouveau programme'),
+      title: Text(
+        modification ? 'Modifier le programme' : 'Nouveau programme',
+      ),
       content: Form(
         key: _formKey,
         child: TextFormField(
@@ -100,7 +132,7 @@ class _FormulaireProgrammeState extends State<_FormulaireProgramme> {
         ),
         FilledButton(
           onPressed: _enregistrer,
-          child: const Text('Ajouter'),
+          child: Text(modification ? 'Enregistrer' : 'Ajouter'),
         ),
       ],
     );
