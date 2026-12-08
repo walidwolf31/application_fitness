@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'exercice_page.dart';
+import 'profil_page.dart';
 import 'programmes_page.dart';
 import 'statistiques_page.dart';
 
@@ -10,7 +11,23 @@ class AccueilPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Fitness')),
+      appBar: AppBar(
+        title: const Text('Fitness'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Mon profil',
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ProfilPage(nom: 'Walid Dahmane'),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
