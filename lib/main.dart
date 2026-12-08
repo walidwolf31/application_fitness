@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'screens/programmes_page.dart';
+
 void main() {
-  runApp(const MainApp());
+  runApp(const FitnessApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class FitnessApp extends StatelessWidget {
+  const FitnessApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      title: 'Fitness',
+      home: const ProgrammesPage(),
     );
   }
 }
