@@ -42,27 +42,67 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
     });
   }
 
+  Future<void> _supprimerProgramme(int index) async {
+    final nom = _programmes[index];
+
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Supprimer le programme ?'),
+        content: Text('Veux-tu supprimer « $nom » ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmation != true || !mounted) return;
+
+    setState(() {
+      _programmes.removeAt(index);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Programmes')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: _programmes.length,
-        itemBuilder: (context, index) {
-          return Card(
-            child: ListTile(
-              leading: const Icon(Icons.fitness_center),
-              title: Text(_programmes[index]),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit),
-                tooltip: 'Modifier le programme',
-                onPressed: () => _modifierProgramme(index),
-              ),
+      body: _programmes.isEmpty
+          ? const Center(child: Text('Aucun programme'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _programmes.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.fitness_center),
+                    title: Text(_programmes[index]),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: 'Modifier le programme',
+                          onPressed: () => _modifierProgramme(index),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: 'Supprimer le programme',
+                          onPressed: () => _supprimerProgramme(index),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
       floatingActionButton: FloatingActionButton(
         onPressed: _ajouterProgramme,
         tooltip: 'Ajouter un programme',
