@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/programmes_page.dart';
+import 'screens/accueil_page.dart';
 
 void main() {
   runApp(const FitnessApp());
@@ -13,7 +13,7 @@ class FitnessApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Fitness',
-      home: const ProgrammesPage(),
+      home: const AccueilPage(),
     );
   }
 }

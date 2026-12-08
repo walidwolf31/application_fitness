@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+import 'programmes_page.dart';
+
+class AccueilPage extends StatelessWidget {
+  const AccueilPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Fitness')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'Bonjour Walid !',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 16),
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.flag_outlined),
+              title: Text('Objectif du jour'),
+              subtitle: Text('Faire une séance d’entraînement'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            icon: const Icon(Icons.fitness_center),
+            label: const Text('Mes programmes'),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ProgrammesPage(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
