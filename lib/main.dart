@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/accueil_page.dart';
+import 'screens/demarrage_page.dart';
 
 void main() {
   runApp(const FitnessApp());
@@ -41,7 +41,7 @@ class FitnessApp extends StatelessWidget {
           foregroundColor: bleuPetrole,
         ),
       ),
-      home: const AccueilPage(),
+      home: const DemarragePage(),
     );
   }
 }
