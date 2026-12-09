@@ -84,44 +84,82 @@ class _SeancePageState extends State<SeancePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final couleurs = theme.colorScheme;
     final duree = _chronometre.elapsed;
     final minutes = duree.inMinutes.toString().padLeft(2, '0');
     final secondes = (duree.inSeconds % 60).toString().padLeft(2, '0');
+    final estEnCours = _chronometre.isRunning;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Séance en cours')),
+      appBar: AppBar(
+        title: const Text('Séance en cours'),
+        backgroundColor: couleurs.surface,
+        foregroundColor: couleurs.onSurface,
+      ),
       body: Center(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              widget.nomExercice,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '$minutes:$secondes',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.displayMedium,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _basculerPause,
-              child: Text(_chronometre.isRunning ? 'Pause' : 'Reprendre'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _ouvrirRecuperation,
-              child: const Text('Prendre une pause'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _terminerSeance,
-              child: const Text('Terminer la séance'),
-            ),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                'Reste concentré.',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text('${widget.nomExercice} · 12 répétitions'),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: couleurs.primary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.fitness_center,
+                      size: 40,
+                      color: couleurs.primaryContainer,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$minutes:$secondes',
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: couleurs.onPrimary,
+                      ),
+                    ),
+                    Text(
+                      estEnCours ? 'Temps d’entraînement' : 'En pause',
+                      style: TextStyle(color: couleurs.onPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton(
+                onPressed: _basculerPause,
+                child: Text(estEnCours ? 'Pause' : 'Reprendre'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _ouvrirRecuperation,
+                child: const Text('Repos · 60 secondes'),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _terminerSeance,
+                child: const Text('Terminer la séance'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Retour à l’exercice'),
+              ),
+            ],
+          ),
         ),
       ),
     );
