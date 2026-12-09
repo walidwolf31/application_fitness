@@ -44,9 +44,9 @@ final List<String> consignes;
                 style: theme.textTheme.labelMedium,
               ),
               const SizedBox(height: 8),
-              Text('nom', style: theme.textTheme.headlineMedium),
+              Text(nom, style: theme.textTheme.headlineMedium),
               const SizedBox(height: 8),
-              const Text('description'),
+              Text(description),
               const SizedBox(height: 20),
               Container(
   height: 160,
@@ -80,9 +80,8 @@ child: Center(
               const SizedBox(height: 16),
               Text('Consignes', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              const Text('1. Place tes pieds à la largeur des épaules.'),
-              const Text('2. Plie les genoux et recule les hanches.'),
-              const Text('3. Redresse-toi en poussant dans tes pieds.'),
+              for (int index = 0; index < consignes.length; index++)
+  Text('${index + 1}. ${consignes[index]}'),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.push<void>(
