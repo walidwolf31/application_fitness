@@ -17,7 +17,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
   final _motDePasseController = TextEditingController();
   String? _erreurConnexion;
   static final Map<String, String> _comptes = {
-  'walid@fitness.test': 'Squat2026',
+  'walid@yahoo.com': '12345678',
 };
 
 Future<void> _ouvrirInscription() async {
