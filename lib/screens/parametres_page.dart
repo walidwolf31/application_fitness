@@ -24,7 +24,7 @@ class ParametresPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const nom = 'Walid Dahmane';
+    
 
     return Scaffold(
       appBar: AppBar(

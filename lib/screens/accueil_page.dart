@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'exercice_page.dart';
+import 'entrainements_page.dart';
 import 'parametres_page.dart';
 import 'profil_page.dart';
 import 'programmes_page.dart';
@@ -32,7 +32,7 @@ final String courriel;
     final prenom = nom.trim().split(RegExp(r'\s+')).first;
 
     final raccourcis = <(String, Widget)>[
-      ('Entraînements', const ExercicePage()),
+      ('Entraînements', const EntrainementsPage()),
       ('Mes programmes', const ProgrammesPage()),
       ('Statistiques', const StatistiquesPage()),
       ('Paramètres', ParametresPage(nom: nom, courriel: courriel)),
