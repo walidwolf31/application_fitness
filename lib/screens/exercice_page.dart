@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'exercices_animes.dart';
 import 'developpe_epaules_anime.dart';
 import 'curl_anime.dart';
 import 'rowing_anime.dart';
 import 'pompes_animees.dart';
 import 'squat_anime.dart';
-import 'illustration_exercice.dart';
 import 'seance_page.dart';
 
 class ExercicePage extends StatelessWidget {
@@ -61,13 +61,7 @@ child: Center(
     'Rowing avec haltères' => RowingAnime(couleur: couleurs.primary),
     'Curl avec haltères' => CurlAnime(couleur: couleurs.primary),
     'Développé épaules' => DeveloppeEpaulesAnime(couleur: couleurs.primary),
-    _ => CustomPaint(
-        size: const Size(128, 112),
-        painter: IllustrationExercice(
-          nom: nom,
-          couleur: couleurs.primary,
-        ),
-      ),
+    _ => ExerciceAnime(nom: nom, couleur: couleurs.primary),
   },
 ),
               ),

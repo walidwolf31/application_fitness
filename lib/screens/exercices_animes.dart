@@ -1,0 +1,362 @@
+import 'package:flutter/material.dart';
+
+class ExerciceAnime extends StatefulWidget {
+  const ExerciceAnime({
+    super.key,
+    required this.nom,
+    required this.couleur,
+  });
+
+  final String nom;
+  final Color couleur;
+
+  @override
+  State<ExerciceAnime> createState() => _ExerciceAnimeState();
+}
+
+class _ExerciceAnimeState extends State<ExerciceAnime>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controleur;
+
+  @override
+  void initState() {
+    super.initState();
+    _controleur = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+  }
+
+  void _basculer() {
+    setState(() {
+      if (_controleur.isAnimating) {
+        _controleur.stop();
+      } else {
+        _controleur.repeat(reverse: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mouvement = _mouvements[widget.nom];
+
+    if (mouvement == null) {
+      return Icon(Icons.fitness_center, size: 56, color: widget.couleur);
+    }
+
+    final enCours = _controleur.isAnimating;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedBuilder(
+          animation: _controleur,
+          builder: (context, child) => CustomPaint(
+            size: const Size(176, 100),
+            painter: _DessinExercice(
+              mouvement: mouvement,
+              couleur: widget.couleur,
+              progression: Curves.easeInOut.transform(_controleur.value),
+            ),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: _basculer,
+          icon: Icon(enCours ? Icons.pause : Icons.play_arrow),
+          label: Text(enCours ? 'Pause' : 'Animer l’exercice'),
+        ),
+      ],
+    );
+  }
+}
+
+enum _Materiel { aucun, haltere, banc, bancAvecHaltere, poulie }
+
+typedef _Mouvement = ({
+  List<Offset> depart,
+  List<Offset> arrivee,
+  _Materiel materiel,
+});
+
+// Ordre des points : tête, épaule, hanche, genou, pied,
+// coude, main, genou arrière, pied arrière.
+const Map<String, _Mouvement> _mouvements = {
+  'Fentes arrière': (
+    depart: [
+      Offset(70, 16), Offset(68, 32), Offset(65, 55),
+      Offset(73, 72), Offset(76, 90), Offset(62, 45),
+      Offset(61, 57), Offset(57, 73), Offset(51, 90),
+    ],
+    arrivee: [
+      Offset(64, 29), Offset(62, 44), Offset(58, 68),
+      Offset(82, 72), Offset(76, 90), Offset(55, 57),
+      Offset(53, 69), Offset(37, 82), Offset(22, 90),
+    ],
+    materiel: _Materiel.aucun,
+  ),
+  'Pont fessier': (
+    depart: [
+      Offset(20, 82), Offset(34, 87), Offset(66, 85),
+      Offset(91, 63), Offset(110, 89), Offset(46, 89),
+      Offset(60, 89), Offset(85, 65), Offset(104, 89),
+    ],
+    arrivee: [
+      Offset(20, 82), Offset(34, 87), Offset(65, 68),
+      Offset(91, 59), Offset(110, 89), Offset(46, 89),
+      Offset(60, 89), Offset(85, 62), Offset(104, 89),
+    ],
+    materiel: _Materiel.aucun,
+  ),
+  'Développé couché avec haltères': (
+    depart: [
+      Offset(26, 56), Offset(41, 62), Offset(76, 64),
+      Offset(93, 68), Offset(97, 90), Offset(54, 61),
+      Offset(55, 42), Offset(86, 68), Offset(89, 90),
+    ],
+    arrivee: [
+      Offset(26, 56), Offset(41, 62), Offset(76, 64),
+      Offset(93, 68), Offset(97, 90), Offset(45, 43),
+      Offset(45, 24), Offset(86, 68), Offset(89, 90),
+    ],
+    materiel: _Materiel.bancAvecHaltere,
+  ),
+  'Pompes inclinées': (
+    depart: [
+      Offset(104, 34), Offset(90, 44), Offset(56, 64),
+      Offset(38, 75), Offset(20, 90), Offset(96, 59),
+      Offset(104, 74), Offset(34, 76), Offset(16, 90),
+    ],
+    arrivee: [
+      Offset(109, 48), Offset(96, 56), Offset(57, 70),
+      Offset(38, 79), Offset(20, 90), Offset(85, 65),
+      Offset(104, 74), Offset(34, 79), Offset(16, 90),
+    ],
+    materiel: _Materiel.banc,
+  ),
+  'Tirage vertical': (
+    depart: [
+      Offset(63, 32), Offset(67, 46), Offset(64, 69),
+      Offset(88, 70), Offset(88, 90), Offset(73, 30),
+      Offset(77, 13), Offset(81, 71), Offset(80, 90),
+    ],
+    arrivee: [
+      Offset(63, 32), Offset(67, 46), Offset(64, 69),
+      Offset(88, 70), Offset(88, 90), Offset(60, 56),
+      Offset(76, 43), Offset(81, 71), Offset(80, 90),
+    ],
+    materiel: _Materiel.poulie,
+  ),
+  'Rowing à un bras': (
+    depart: [
+      Offset(94, 26), Offset(79, 37), Offset(45, 52),
+      Offset(61, 69), Offset(58, 90), Offset(79, 55),
+      Offset(80, 75), Offset(50, 68), Offset(44, 90),
+    ],
+    arrivee: [
+      Offset(94, 26), Offset(79, 37), Offset(45, 52),
+      Offset(61, 69), Offset(58, 90), Offset(57, 38),
+      Offset(64, 56), Offset(50, 68), Offset(44, 90),
+    ],
+    materiel: _Materiel.bancAvecHaltere,
+  ),
+  'Curl marteau': (
+    depart: [
+      Offset(63, 18), Offset(63, 34), Offset(62, 57),
+      Offset(68, 74), Offset(70, 90), Offset(68, 51),
+      Offset(70, 69), Offset(56, 74), Offset(54, 90),
+    ],
+    arrivee: [
+      Offset(63, 18), Offset(63, 34), Offset(62, 57),
+      Offset(68, 74), Offset(70, 90), Offset(68, 51),
+      Offset(81, 39), Offset(56, 74), Offset(54, 90),
+    ],
+    materiel: _Materiel.haltere,
+  ),
+  'Extension triceps à la poulie': (
+    depart: [
+      Offset(69, 19), Offset(65, 35), Offset(60, 57),
+      Offset(65, 75), Offset(66, 90), Offset(73, 51),
+      Offset(88, 43), Offset(54, 74), Offset(52, 90),
+    ],
+    arrivee: [
+      Offset(69, 19), Offset(65, 35), Offset(60, 57),
+      Offset(65, 75), Offset(66, 90), Offset(73, 51),
+      Offset(77, 69), Offset(54, 74), Offset(52, 90),
+    ],
+    materiel: _Materiel.poulie,
+  ),
+  'Élévations latérales': (
+    depart: [
+      Offset(64, 17), Offset(64, 33), Offset(64, 57),
+      Offset(72, 73), Offset(75, 90), Offset(81, 49),
+      Offset(84, 66), Offset(56, 73), Offset(53, 90),
+    ],
+    arrivee: [
+      Offset(64, 17), Offset(64, 33), Offset(64, 57),
+      Offset(72, 73), Offset(75, 90), Offset(88, 36),
+      Offset(105, 34), Offset(56, 73), Offset(53, 90),
+    ],
+    materiel: _Materiel.haltere,
+  ),
+  'Oiseau avec haltères': (
+    depart: [
+      Offset(88, 24), Offset(75, 36), Offset(49, 54),
+      Offset(63, 70), Offset(60, 90), Offset(77, 53),
+      Offset(82, 70), Offset(51, 71), Offset(46, 90),
+    ],
+    arrivee: [
+      Offset(88, 24), Offset(75, 36), Offset(49, 54),
+      Offset(63, 70), Offset(60, 90), Offset(93, 38),
+      Offset(108, 34), Offset(51, 71), Offset(46, 90),
+    ],
+    materiel: _Materiel.haltere,
+  ),
+};
+
+class _DessinExercice extends CustomPainter {
+  const _DessinExercice({
+    required this.mouvement,
+    required this.couleur,
+    required this.progression,
+  });
+
+  final _Mouvement mouvement;
+  final Color couleur;
+  final double progression;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const peau = Color(0xFFCB8863);
+    const ombre = Color(0xFFA7694D);
+    const short = Color(0xFF26384B);
+    const cheveux = Color(0xFF282220);
+    const chaussures = Color(0xFFBEF264);
+    final peinture = Paint()..strokeCap = StrokeCap.round;
+
+    Offset point(int index) => Offset.lerp(
+          mouvement.depart[index],
+          mouvement.arrivee[index],
+          progression,
+        )!;
+
+    void segment(Offset debut, Offset fin, double largeur, Color teinte) {
+      peinture
+        ..color = teinte
+        ..strokeWidth = largeur;
+      canvas.drawLine(debut, fin, peinture);
+    }
+
+    void cercle(Offset centre, double rayon, Color teinte) {
+      peinture.color = teinte;
+      canvas.drawCircle(centre, rayon, peinture);
+    }
+
+    final tete = point(0);
+    final epaule = point(1);
+    final hanche = point(2);
+    final genou = point(3);
+    final pied = point(4);
+    final coude = point(5);
+    final main = point(6);
+    final genouArriere = point(7);
+    final piedArriere = point(8);
+
+    final largeur = size.width / 128;
+    final hauteur = size.height / 100;
+    final echelle = largeur < hauteur ? largeur : hauteur;
+
+    canvas.save();
+    canvas.translate((size.width - 128 * echelle) / 2, 0);
+    canvas.scale(echelle);
+    segment(const Offset(8, 93), const Offset(120, 93), 1.5, couleur);
+
+    final materiel = mouvement.materiel;
+    if (materiel == _Materiel.banc ||
+        materiel == _Materiel.bancAvecHaltere) {
+      // Le banc est sous le dos au développé et devant le corps au rowing.
+      final bancCouche = mouvement.depart[2].dx > 70;
+      final x = bancCouche ? 21.0 : 96.0;
+      final y = bancCouche ? 72.0 : 78.0;
+      final longueur = bancCouche ? 61.0 : 24.0;
+
+      segment(Offset(x, y), Offset(x + longueur, y), 5, short);
+      segment(Offset(x + 4, y), Offset(x + 4, 91), 3, short);
+      segment(
+        Offset(x + longueur - 4, y),
+        Offset(x + longueur - 4, 91),
+        3,
+        short,
+      );
+    }
+
+    if (materiel == _Materiel.poulie) {
+      segment(const Offset(112, 9), const Offset(112, 91), 4, short);
+      segment(const Offset(76, 9), const Offset(112, 9), 3, short);
+      segment(const Offset(76, 9), main, 1.5, short);
+    }
+
+    segment(hanche, genouArriere, 10, short);
+    segment(genouArriere, piedArriere, 6, ombre);
+    segment(piedArriere.translate(-4, 0), piedArriere, 5, chaussures);
+
+    segment(hanche, genou, 12, short);
+    segment(genou, pied, 7, peau);
+    segment(pied, pied.translate(5, 0), 6, chaussures);
+
+    // Le débardeur s’oriente avec le buste.
+    final axe = hanche - epaule;
+    final perpendiculaire = Offset(-axe.dy, axe.dx) / axe.distance;
+    final bordEpaule = perpendiculaire * 8;
+    final bordHanche = perpendiculaire * 5;
+    final buste = Path()
+      ..addPolygon([
+        epaule + bordEpaule,
+        hanche + bordHanche,
+        hanche - bordHanche,
+        epaule - bordEpaule,
+      ], true);
+
+    peinture.color = couleur;
+    canvas.drawPath(buste, peinture);
+
+    segment(epaule, tete, 6, peau);
+    cercle(tete, 7.5, peau);
+    peinture.color = cheveux;
+    canvas.drawArc(
+      Rect.fromCircle(center: tete, radius: 7.5),
+      3.14159,
+      3.14159,
+      false,
+      peinture,
+    );
+
+    segment(epaule, coude, 9, ombre);
+    cercle(epaule, 5, peau);
+    segment(coude, main, 6, peau);
+
+    if (materiel == _Materiel.haltere ||
+        materiel == _Materiel.bancAvecHaltere) {
+      segment(main.translate(-7, 0), main.translate(7, 0), 2.5, short);
+      for (final x in [-6.0, 6.0]) {
+        segment(main.translate(x, -4), main.translate(x, 4), 4, short);
+      }
+    }
+    cercle(main, 2.5, peau);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DessinExercice ancien) {
+    return ancien.mouvement != mouvement ||
+        ancien.couleur != couleur ||
+        ancien.progression != progression;
+  }
+}
