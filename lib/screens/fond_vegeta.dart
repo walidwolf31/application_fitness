@@ -13,12 +13,30 @@ class FondVegeta extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: 0.25,
-              child: Image.asset(
-                'assets/images/vegeta.png',
-                fit: BoxFit.contain,
-alignment: Alignment.center,
-                excludeFromSemantics: true,
+              opacity: 0.28,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Transform.flip(
+                      flipX: true,
+                      child: Image.asset(
+                        'assets/images/vegeta.png',
+                        fit: BoxFit.contain,
+                        alignment: Alignment.center,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Image.asset(
+                      'assets/images/broly.png',
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
