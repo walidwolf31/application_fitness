@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'pompes_animees.dart';
 import 'squat_anime.dart';
 import 'illustration_exercice.dart';
 import 'seance_page.dart';
@@ -51,15 +52,17 @@ final List<String> consignes;
     borderRadius: BorderRadius.circular(16),
   ),
 child: Center(
-  child: nom == 'Squat'
-      ? SquatAnime(couleur: couleurs.primary)
-      : CustomPaint(
-          size: const Size(128, 112),
-          painter: IllustrationExercice(
-            nom: nom,
-            couleur: couleurs.primary,
-          ),
+  child: switch (nom) {
+    'Squat' => SquatAnime(couleur: couleurs.primary),
+    'Pompes' => PompesAnimees(couleur: couleurs.primary),
+    _ => CustomPaint(
+        size: const Size(128, 112),
+        painter: IllustrationExercice(
+          nom: nom,
+          couleur: couleurs.primary,
         ),
+      ),
+  },
 ),
               ),
               const SizedBox(height: 16),
