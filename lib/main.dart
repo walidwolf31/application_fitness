@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/fond_vegeta.dart';
 import 'screens/demarrage_page.dart';
 import 'screens/connexion_page.dart';
 
@@ -16,9 +17,7 @@ class FitnessApp extends StatelessWidget {
     const vertClair = Color(0xFFBEF264);
     const fondClair = Color(0xFFF4F6F2);
 
-    final couleurs = ColorScheme.fromSeed(
-      seedColor: bleuPetrole,
-    ).copyWith(
+    final couleurs = ColorScheme.fromSeed(seedColor: bleuPetrole).copyWith(
       primary: bleuPetrole,
       onPrimary: Colors.white,
       primaryContainer: vertClair,
@@ -32,7 +31,7 @@ class FitnessApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: couleurs,
-        scaffoldBackgroundColor: fondClair,
+        scaffoldBackgroundColor: Colors.transparent,
         appBarTheme: const AppBarTheme(
           backgroundColor: bleuPetrole,
           foregroundColor: Colors.white,
@@ -42,10 +41,14 @@ class FitnessApp extends StatelessWidget {
           foregroundColor: bleuPetrole,
         ),
       ),
+      builder: (context, child) {
+        return ColoredBox(
+          color: fondClair,
+          child: FondVegeta(child: child ?? const SizedBox.shrink()),
+        );
+      },
       home: const DemarragePage(),
-      routes: {
-  '/connexion': (_) => const ConnexionPage(),
-   }
+      routes: {'/connexion': (_) => const ConnexionPage()},
     );
   }
 }
