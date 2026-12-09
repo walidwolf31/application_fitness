@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/historique_seances.dart';
+import 'journal_seances_page.dart';
 
 class StatistiquesPage extends StatelessWidget {
   const StatistiquesPage({super.key});
@@ -55,6 +56,18 @@ class StatistiquesPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
+              OutlinedButton.icon(
+  icon: const Icon(Icons.history),
+  label: const Text('Voir mon journal'),
+  onPressed: () {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const JournalSeancesPage(),
+      ),
+    );
+  },
+),
               Text('Cette semaine', style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
               Card(

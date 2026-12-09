@@ -1,10 +1,15 @@
 class HistoriqueSeances {
-  final List<({DateTime date, Duration duree})> _seances = [];
+  final List<({DateTime date, Duration duree, String? nom})> _seances = [];
 
-  void ajouter(Duration duree) {
-    _seances.add((date: DateTime.now(), duree: duree));
-  }
-
+  void ajouter(Duration duree, {required String nom}) {
+    _seances.add((
+    date: DateTime.now(),
+    duree: duree,
+    nom: nom,
+  ));
+}
+Iterable<({DateTime date, Duration duree, String? nom})>
+    get seancesRecentes => _seances.reversed;
   int get nombreSeances => _seances.length;
 
   Duration get dureeTotale {
