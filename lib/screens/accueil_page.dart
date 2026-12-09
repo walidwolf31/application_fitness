@@ -7,12 +7,14 @@ import 'programmes_page.dart';
 import 'statistiques_page.dart';
 
 class AccueilPage extends StatelessWidget {
-  const AccueilPage({
-    super.key,
-    this.courriel = 'walid@yahoo.com',
-  });
+ const AccueilPage({
+  super.key,
+  this.nom = 'Walid Dahmane',
+  this.courriel = 'walid@yahoo.com',
+});
 
-  final String courriel;
+final String nom;
+final String courriel;
 
   void _ouvrir(BuildContext context, Widget page) {
     Navigator.push<void>(
@@ -25,13 +27,14 @@ class AccueilPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final couleurs = theme.colorScheme;
-    final profil = ProfilPage(nom: 'Walid Dahmane', courriel: courriel);
+    final profil = ProfilPage(nom: nom, courriel: courriel);
+    final prenom = nom.trim().split(RegExp(r'\s+')).first;
 
     final raccourcis = <(String, Widget)>[
       ('Entraînements', const ExercicePage()),
       ('Mes programmes', const ProgrammesPage()),
       ('Statistiques', const StatistiquesPage()),
-      ('Paramètres', ParametresPage(courriel: courriel)),
+      ('Paramètres', ParametresPage(nom: nom, courriel: courriel)),
     ];
 
     return Scaffold(
@@ -87,7 +90,7 @@ class AccueilPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Bonjour Walid !',
+                'Bonjour $prenom !',
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),

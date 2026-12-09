@@ -7,9 +7,11 @@ import 'statistiques_page.dart';
 class ParametresPage extends StatelessWidget {
   const ParametresPage({
     super.key,
+    required this.nom,
     required this.courriel,
   });
 
+  final String nom;
   final String courriel;
 
   void _ouvrir(BuildContext context, Widget page) {

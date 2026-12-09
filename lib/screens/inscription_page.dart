@@ -11,6 +11,7 @@ class InscriptionPage extends StatefulWidget {
 
 class _InscriptionPageState extends State<InscriptionPage> {
   final _formKey = GlobalKey<FormState>();
+  final _nomController = TextEditingController();
   final _courrielController = TextEditingController();
   final _motDePasseController = TextEditingController();
 
@@ -21,12 +22,17 @@ class _InscriptionPageState extends State<InscriptionPage> {
 
     Navigator.pop(
       context,
-      (courriel: _courriel, motDePasse: _motDePasseController.text),
+      (
+        nom: _nomController.text.trim(),
+        courriel: _courriel,
+        motDePasse: _motDePasseController.text,
+      ),
     );
   }
 
   @override
   void dispose() {
+    _nomController.dispose();
     _courrielController.dispose();
     _motDePasseController.dispose();
     super.dispose();
@@ -51,8 +57,25 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   Text('À toi de jouer.', style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 24),
                   TextFormField(
+                    controller: _nomController,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Nom complet',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (valeur) {
+                      if (valeur == null || valeur.trim().isEmpty) {
+                        return 'Entre ton nom complet.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
                     controller: _courrielController,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Courriel',
                       border: OutlineInputBorder(),
@@ -72,6 +95,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   TextFormField(
                     controller: _motDePasseController,
                     obscureText: true,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Mot de passe',
                       border: OutlineInputBorder(),
@@ -86,6 +110,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     obscureText: true,
+                    textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
                       labelText: 'Confirmer le mot de passe',
                       border: OutlineInputBorder(),

@@ -12,31 +12,48 @@ class ConnexionPage extends StatefulWidget {
 }
 
 class _ConnexionPageState extends State<ConnexionPage> {
+  static final Map<String, ({String nom, String motDePasse})> _comptes = {
+    'walid@yahoo.com': (nom: 'Walid Dahmane', motDePasse: '12345678'),
+  };
+
   final _formKey = GlobalKey<FormState>();
   final _courrielController = TextEditingController();
   final _motDePasseController = TextEditingController();
+
   String? _erreurConnexion;
-  static final Map<String, String> _comptes = {
-  'walid@yahoo.com': '12345678',
-};
 
-Future<void> _ouvrirInscription() async {
-  final compte = await Navigator.push<({String courriel, String motDePasse})>(
-    context,
-    MaterialPageRoute<({String courriel, String motDePasse})>(
-      builder: (_) => InscriptionPage(courrielExiste: _comptes.containsKey),
-    ),
-  );
+  Future<void> _ouvrirInscription() async {
+    final compte = await Navigator.push<
+        ({String nom, String courriel, String motDePasse})>(
+      context,
+      MaterialPageRoute<({String nom, String courriel, String motDePasse})>(
+        builder: (_) => InscriptionPage(
+          courrielExiste: _comptes.containsKey,
+        ),
+      ),
+    );
 
-  if (!mounted || compte == null) return;
+    if (!mounted || compte == null) return;
 
-  setState(() {
-    _comptes[compte.courriel] = compte.motDePasse;
-    _courrielController.text = compte.courriel;
-    _motDePasseController.clear();
-    _erreurConnexion = null;
-  });
-}
+    setState(() {
+      _comptes[compte.courriel] = (
+        nom: compte.nom,
+        motDePasse: compte.motDePasse,
+      );
+      _courrielController.text = compte.courriel;
+      _motDePasseController.clear();
+      _erreurConnexion = null;
+    });
+  }
+
+  void _ouvrirMotDePasseOublie() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const MotDePasseOubliePage(),
+      ),
+    );
+  }
 
   void _seConnecter() {
     setState(() => _erreurConnexion = null);
@@ -45,8 +62,9 @@ Future<void> _ouvrirInscription() async {
 
     final courriel = _courrielController.text.trim().toLowerCase();
     final motDePasse = _motDePasseController.text;
+    final compte = _comptes[courriel];
 
-    if (_comptes[courriel] != motDePasse) {
+    if (compte == null || compte.motDePasse != motDePasse) {
       setState(() {
         _erreurConnexion = 'Courriel ou mot de passe incorrect.';
       });
@@ -55,7 +73,12 @@ Future<void> _ouvrirInscription() async {
 
     Navigator.pushReplacement<void, void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => AccueilPage(courriel: courriel),),
+      MaterialPageRoute<void>(
+        builder: (_) => AccueilPage(
+          nom: compte.nom,
+          courriel: courriel,
+        ),
+      ),
     );
   }
 
@@ -127,6 +150,7 @@ Future<void> _ouvrirInscription() async {
                   TextFormField(
                     controller: _motDePasseController,
                     obscureText: true,
+                    textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
                       labelText: 'Mot de passe',
                       border: OutlineInputBorder(),
@@ -149,23 +173,16 @@ Future<void> _ouvrirInscription() async {
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: _seConnecter,
-                    child: const Text('Se connecter'),                    
+                    child: const Text('Se connecter'),
                   ),
                   TextButton(
-  onPressed: () {
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => const MotDePasseOubliePage(),
-      ),
-    );
-  },
-  child: const Text('Mot de passe oublié ?'),
-),
+                    onPressed: _ouvrirMotDePasseOublie,
+                    child: const Text('Mot de passe oublié ?'),
+                  ),
                   TextButton(
-  onPressed: _ouvrirInscription,
-  child: const Text('Créer un compte'),
-),
+                    onPressed: _ouvrirInscription,
+                    child: const Text('Créer un compte'),
+                  ),
                 ],
               ),
             ),
