@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'developpe_epaules_anime.dart';
 import 'curl_anime.dart';
 import 'rowing_anime.dart';
 import 'pompes_animees.dart';
@@ -59,6 +60,7 @@ child: Center(
     'Pompes' => PompesAnimees(couleur: couleurs.primary),
     'Rowing avec haltères' => RowingAnime(couleur: couleurs.primary),
     'Curl avec haltères' => CurlAnime(couleur: couleurs.primary),
+    'Développé épaules' => DeveloppeEpaulesAnime(couleur: couleurs.primary),
     _ => CustomPaint(
         size: const Size(128, 112),
         painter: IllustrationExercice(
