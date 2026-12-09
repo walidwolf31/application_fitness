@@ -5,6 +5,7 @@ import 'parametres_page.dart';
 import 'profil_page.dart';
 import 'programmes_page.dart';
 import 'statistiques_page.dart';
+import 'menu_page.dart';
 
 class AccueilPage extends StatelessWidget {
  const AccueilPage({
@@ -40,6 +41,23 @@ final String courriel;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Accueil'),
+        leading: IconButton(
+  icon: const Icon(Icons.menu),
+  tooltip: 'Ouvrir le menu',
+  onPressed: () async {
+    final page = await Navigator.push<Widget>(
+      context,
+      MaterialPageRoute<Widget>(
+        builder: (_) => MenuPage(
+          raccourcis: [...raccourcis, ('Mon profil', profil)],
+        ),
+      ),
+    );
+
+    if (!context.mounted || page == null) return;
+    _ouvrir(context, page);
+  },
+),
         backgroundColor: couleurs.surface,
         foregroundColor: couleurs.onSurface,
         actions: [
@@ -50,34 +68,8 @@ final String courriel;
           ),
         ],
       ),
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            children: [
-              const ListTile(title: Text('Où veux-tu aller ?')),
-              ListTile(
-                title: const Text('Accueil'),
-                onTap: () => Navigator.pop(context),
-              ),
-              for (final (titre, page) in raccourcis)
-                ListTile(
-                  title: Text(titre),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _ouvrir(context, page);
-                  },
-                ),
-              ListTile(
-                title: const Text('Mon profil'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _ouvrir(context, profil);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+      
+    
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
