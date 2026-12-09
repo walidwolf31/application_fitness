@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'nutrition_page.dart';
 import 'fond_gym.dart';
 import 'entrainements_page.dart';
 import 'parametres_page.dart';
@@ -36,6 +37,7 @@ final String courriel;
       ('Entraînements', const EntrainementsPage()),
       ('Mes programmes', const ProgrammesPage()),
       ('Statistiques', const StatistiquesPage()),
+      ('Nutrition', const NutritionPage()),
       ('Paramètres', ParametresPage(nom: nom, courriel: courriel)),
     ];
 
