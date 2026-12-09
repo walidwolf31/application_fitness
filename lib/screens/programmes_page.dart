@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'detail_programme_page.dart';
 
 class ProgrammesPage extends StatefulWidget {
   const ProgrammesPage({super.key});
@@ -83,6 +84,12 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.fitness_center),
+                    onTap: () => Navigator.push<void>(
+  context,
+  MaterialPageRoute<void>(
+    builder: (_) => DetailProgrammePage(nom: _programmes[index]),
+  ),
+),
                     title: Text(_programmes[index]),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
