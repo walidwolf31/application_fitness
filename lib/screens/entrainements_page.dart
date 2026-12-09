@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'exercice_page.dart';
 
-class EntrainementsPage extends StatelessWidget {
+class EntrainementsPage extends StatefulWidget {
   const EntrainementsPage({super.key});
+
+  @override
+  State<EntrainementsPage> createState() => _EntrainementsPageState();
+}
+
+class _EntrainementsPageState extends State<EntrainementsPage> {
+  String? _groupeSelectionne;
 
   static const _exercices = [
     (
@@ -61,6 +68,11 @@ class EntrainementsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final couleurs = Theme.of(context).colorScheme;
+    final groupes = _exercices.map((exercice) => exercice.groupe).toSet();
+    final exercicesVisibles = _exercices.where(
+      (exercice) =>
+          _groupeSelectionne == null || exercice.groupe == _groupeSelectionne,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +86,31 @@ class EntrainementsPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              for (final exercice in _exercices)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Tous'),
+                    selected: _groupeSelectionne == null,
+                    onSelected: (_) {
+                      setState(() => _groupeSelectionne = null);
+                    },
+                  ),
+                  for (final groupe in groupes)
+                    ChoiceChip(
+                      label: Text(groupe),
+                      selected: _groupeSelectionne == groupe,
+                      onSelected: (selectionne) {
+                        setState(() {
+                          _groupeSelectionne = selectionne ? groupe : null;
+                        });
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              for (final exercice in exercicesVisibles)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.fitness_center),
