@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/demarrage_page.dart';
+import 'screens/connexion_page.dart';
 
 void main() {
   runApp(const FitnessApp());
@@ -42,6 +43,9 @@ class FitnessApp extends StatelessWidget {
         ),
       ),
       home: const DemarragePage(),
+      routes: {
+  '/connexion': (_) => const ConnexionPage(),
+   }
     );
   }
 }

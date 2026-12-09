@@ -60,6 +60,18 @@ class ProfilPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.logout),
+                label: const Text('Se déconnecter'),
+                onPressed: () {
+                  Navigator.pushNamedAndRemoveUntil<void>(
+                    context,
+                    '/connexion',
+                    (_) => false,
+                  );
+                },
+              ),
             ],
           ),
         ),
