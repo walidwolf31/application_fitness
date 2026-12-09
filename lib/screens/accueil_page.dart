@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'fond_gym.dart';
 import 'entrainements_page.dart';
 import 'parametres_page.dart';
 import 'profil_page.dart';
@@ -70,7 +71,8 @@ final String courriel;
       ),
       
     
-      body: Center(
+      body: FondGym(
+  child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
@@ -153,6 +155,7 @@ final String courriel;
             ],
           ),
         ),
+      ),
       ),
     );
   }
