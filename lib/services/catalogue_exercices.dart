@@ -138,4 +138,22 @@ const catalogueExercices = [    (
         'Écarte les bras sur les côtés, puis redescends avec contrôle.',
       ],
     ),
+    (
+  nom: 'Jumping jacks',
+  groupe: 'Cardio',
+  description: 'Un exercice sans matériel pour faire monter le rythme.',
+  consignes: [
+    'Pars debout, les pieds joints et les bras le long du corps.',
+    'Écarte les pieds en levant les bras, puis reviens au départ.',
+  ],
+),
+(
+  nom: 'Montées de genoux',
+  groupe: 'Cardio',
+  description: 'Un exercice dynamique à faire sur place.',
+  consignes: [
+    'Lève un genou devant toi, puis repose le pied.',
+    'Alterne les jambes en gardant le buste droit.',
+  ],
+),
   ];

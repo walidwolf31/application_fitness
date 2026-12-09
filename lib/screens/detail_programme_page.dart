@@ -20,9 +20,9 @@ class DetailProgrammePage extends StatelessWidget {
       'Pont fessier',
     ],
     'cardio': [
-      'Pompes inclinées',
-      'Fentes arrière',
-    ],
+  'Jumping jacks',
+  'Montées de genoux',
+],
     'prise de masse': [
       'Développé couché avec haltères',
       'Rowing avec haltères',
