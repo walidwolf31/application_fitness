@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'accueil_page.dart';
 import 'inscription_page.dart';
+import 'mot_de_passe_oublie_page.dart';
 
 class ConnexionPage extends StatefulWidget {
   const ConnexionPage({super.key});
@@ -150,6 +151,17 @@ Future<void> _ouvrirInscription() async {
                     onPressed: _seConnecter,
                     child: const Text('Se connecter'),                    
                   ),
+                  TextButton(
+  onPressed: () {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const MotDePasseOubliePage(),
+      ),
+    );
+  },
+  child: const Text('Mot de passe oublié ?'),
+),
                   TextButton(
   onPressed: _ouvrirInscription,
   child: const Text('Créer un compte'),
