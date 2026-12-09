@@ -63,7 +63,7 @@ class _SeancePageState extends State<SeancePage> {
     final nomExercice = widget.nomExercice;
     final duree = _chronometre.elapsed;
 
-    historiqueSeances.ajouter(duree);
+    historiqueSeances.ajouter(duree, nom: nomExercice);
 
     Navigator.pushReplacement<void, void>(
       context,
