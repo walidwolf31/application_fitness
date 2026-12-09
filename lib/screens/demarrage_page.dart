@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'accueil_page.dart';
+import 'connexion_page.dart';
 
 class DemarragePage extends StatelessWidget {
   const DemarragePage({super.key});
@@ -52,7 +52,7 @@ class DemarragePage extends StatelessWidget {
                       Navigator.pushReplacement<void, void>(
                         context,
                         MaterialPageRoute<void>(
-                          builder: (_) => const AccueilPage(),
+                          builder: (_) => const ConnexionPage(),
                         ),
                       );
                     },
