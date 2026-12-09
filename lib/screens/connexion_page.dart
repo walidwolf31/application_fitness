@@ -55,7 +55,7 @@ Future<void> _ouvrirInscription() async {
 
     Navigator.pushReplacement<void, void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => const AccueilPage()),
+      MaterialPageRoute<void>(builder: (_) => AccueilPage(courriel: courriel),),
     );
   }
 
