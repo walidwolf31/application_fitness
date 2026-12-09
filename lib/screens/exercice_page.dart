@@ -21,7 +21,7 @@ class ExercicePage extends StatelessWidget {
             child: ListTile(
               leading: Icon(Icons.fitness_center),
               title: Text('Bas du corps'),
-              subtitle: Text('3 séries de 12 répétitions'),
+              subtitle: Text('3 séries · 12 répétitions\nRepos de 60 secondes'),
             ),
           ),
           const SizedBox(height: 24),

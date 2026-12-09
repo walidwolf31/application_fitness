@@ -10,7 +10,7 @@ class RecuperationPage extends StatefulWidget {
 }
 
 class _RecuperationPageState extends State<RecuperationPage> {
-  static const _dureeRepos = Duration(seconds: 30);
+  static const _dureeRepos = Duration(seconds: 60);
   final Stopwatch _chronometre = Stopwatch();
   Timer? _minuteur;
   int _secondesRestantes = _dureeRepos.inSeconds;
@@ -46,7 +46,8 @@ class _RecuperationPageState extends State<RecuperationPage> {
   @override
   Widget build(BuildContext context) {
     final reposTermine = _secondesRestantes == 0;
-    final secondes = _secondesRestantes.toString().padLeft(2, '0');
+    final minutes = (_secondesRestantes ~/ 60).toString().padLeft(2, '0');
+    final secondes = (_secondesRestantes % 60).toString().padLeft(2, '0');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Récupération')),
@@ -57,7 +58,7 @@ class _RecuperationPageState extends State<RecuperationPage> {
             Text(reposTermine ? 'Repos terminé' : 'Temps de repos'),
             const SizedBox(height: 16),
             Text(
-              '00:$secondes',
+              '$minutes:$secondes',
               style: Theme.of(context).textTheme.displayMedium,
             ),
             const SizedBox(height: 24),
