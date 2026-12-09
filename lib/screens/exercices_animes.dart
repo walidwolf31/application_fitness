@@ -218,6 +218,32 @@ const Map<String, _Mouvement> _mouvements = {
     ],
     materiel: _Materiel.haltere,
   ),
+    'Jumping jacks': (
+    depart: [
+      Offset(64, 22), Offset(64, 38), Offset(64, 58),
+      Offset(69, 74), Offset(70, 90), Offset(75, 53),
+      Offset(77, 68), Offset(59, 74), Offset(58, 90),
+    ],
+    arrivee: [
+      Offset(64, 24), Offset(64, 40), Offset(64, 60),
+      Offset(80, 74), Offset(94, 90), Offset(85, 29),
+      Offset(77, 13), Offset(48, 74), Offset(34, 90),
+    ],
+    materiel: _Materiel.aucun,
+  ),
+  'Montées de genoux': (
+    depart: [
+      Offset(65, 17), Offset(63, 33), Offset(60, 56),
+      Offset(85, 55), Offset(77, 74), Offset(53, 46),
+      Offset(43, 38), Offset(56, 73), Offset(56, 90),
+    ],
+    arrivee: [
+      Offset(65, 17), Offset(63, 33), Offset(60, 56),
+      Offset(59, 73), Offset(60, 90), Offset(68, 46),
+      Offset(83, 42), Offset(82, 55), Offset(73, 74),
+    ],
+    materiel: _Materiel.aucun,
+  ),
 };
 
 class _DessinExercice extends CustomPainter {
@@ -340,6 +366,14 @@ class _DessinExercice extends CustomPainter {
     segment(epaule, coude, 9, ombre);
     cercle(epaule, 5, peau);
     segment(coude, main, 6, peau);
+    if (mouvement == _mouvements['Jumping jacks']) {
+  final autreCoude = Offset(2 * epaule.dx - coude.dx, coude.dy);
+  final autreMain = Offset(2 * epaule.dx - main.dx, main.dy);
+
+  segment(epaule, autreCoude, 9, ombre);
+  segment(autreCoude, autreMain, 6, peau);
+  cercle(autreMain, 2.5, peau);
+}
 
     if (materiel == _Materiel.haltere ||
         materiel == _Materiel.bancAvecHaltere) {
