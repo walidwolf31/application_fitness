@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'rowing_anime.dart';
 import 'pompes_animees.dart';
 import 'squat_anime.dart';
 import 'illustration_exercice.dart';
@@ -55,6 +56,7 @@ child: Center(
   child: switch (nom) {
     'Squat' => SquatAnime(couleur: couleurs.primary),
     'Pompes' => PompesAnimees(couleur: couleurs.primary),
+    'Rowing avec haltères' => RowingAnime(couleur: couleurs.primary),
     _ => CustomPaint(
         size: const Size(128, 112),
         painter: IllustrationExercice(
