@@ -157,6 +157,18 @@ if (widget.nom == 'Extension triceps à la poulie') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Élévations latérales') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_elevations_laterales.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(435, 5, 815, 391),
+      Rect.fromLTRB(435, 423, 815, 809),
+      Rect.fromLTRB(435, 842, 815, 1227),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
