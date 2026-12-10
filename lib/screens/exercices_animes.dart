@@ -109,6 +109,18 @@ if (widget.nom == 'Pompes inclinées') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Tirage vertical') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_tirage_vertical.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(470, 0, 820, 439),
+      Rect.fromLTRB(470, 442, 820, 845),
+      Rect.fromLTRB(470, 848, 820, 1254),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
