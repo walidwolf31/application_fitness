@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'detail_programme_page.dart';
+import 'bouton_accueil.dart';
 
 class ProgrammesPage extends StatefulWidget {
   const ProgrammesPage({super.key});
@@ -74,7 +75,11 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Programmes')),
+      appBar: AppBar(
+  title: const Text('Programmes'),
+  actions: const [BoutonAccueil()],
+),
+      
       body: _programmes.isEmpty
           ? const Center(child: Text('Aucun programme'))
           : ListView.builder(

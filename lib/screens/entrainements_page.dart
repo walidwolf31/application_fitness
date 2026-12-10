@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'bouton_accueil.dart';
 import 'exercices_animes.dart';
 import 'exercice_page.dart';
 import '../services/catalogue_exercices.dart';
@@ -27,17 +28,17 @@ class _EntrainementsPageState extends State<EntrainementsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Entraînements'),
-        backgroundColor: couleurs.surface,
-        foregroundColor: couleurs.onSurface,
-      ),
+  title: const Text('Entraînements'),
+  actions: const [BoutonAccueil()],
+),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Wrap(
+  
+  Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [

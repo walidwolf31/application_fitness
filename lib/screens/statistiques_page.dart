@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'bouton_accueil.dart';
 import '../services/historique_seances.dart';
 import 'journal_seances_page.dart';
 
@@ -22,10 +23,9 @@ class StatistiquesPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Statistiques'),
-        backgroundColor: couleurs.surface,
-        foregroundColor: couleurs.onSurface,
-      ),
+  title: const Text('Statistiques'),
+  actions: const [BoutonAccueil()],
+),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),

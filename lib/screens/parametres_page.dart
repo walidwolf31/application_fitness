@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'bouton_accueil.dart';
 import '../services/theme_fitness.dart';
 import 'informations_personnelles_page.dart';
 import 'profil_page.dart';
@@ -29,10 +30,9 @@ class ParametresPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Paramètres'),
-        backgroundColor: theme.colorScheme.surface,
-        foregroundColor: theme.colorScheme.onSurface,
-      ),
+  title: const Text('Statistiques'),
+  actions: const [BoutonAccueil()],
+),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
