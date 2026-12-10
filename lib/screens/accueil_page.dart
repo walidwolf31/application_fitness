@@ -147,10 +147,21 @@ class _AccueilPageState extends State<AccueilPage> {
                 children: [
                   for (final (titre, page, icone) in raccourcis)
                     Card(
-                      margin: EdgeInsets.zero,
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => _ouvrir(page),
+  margin: EdgeInsets.zero,
+  elevation: 0,
+  color: couleurs.surfaceContainerHigh,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+    side: BorderSide(
+      color: couleurs.primary.withAlpha(150),
+      width: 2,
+    ),
+  ),
+  clipBehavior: Clip.antiAlias,
+  child: InkWell(
+    hoverColor: couleurs.primary.withAlpha(28),
+    splashColor: couleurs.primary.withAlpha(48),
+    onTap: () => _ouvrir(page),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
