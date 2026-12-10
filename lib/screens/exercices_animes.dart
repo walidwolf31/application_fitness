@@ -84,6 +84,18 @@ class _ExerciceAnimeState extends State<ExerciceAnime>
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Développé couché avec haltères') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_developpe_couche.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(240, 65, 960, 353),
+      Rect.fromLTRB(240, 430, 960, 769),
+      Rect.fromLTRB(240, 817, 960, 1205),
+    ],
+    progression: _controleur.value,
+  );
+}
 
     return CustomPaint(
       size: const Size(176, 100),
