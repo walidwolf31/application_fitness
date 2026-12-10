@@ -19,7 +19,6 @@ class _EntrainementsPageState extends State<EntrainementsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final couleurs = Theme.of(context).colorScheme;
     final groupes = catalogueExercices.map((exercice) => exercice.groupe).toSet();
     final exercicesVisibles = catalogueExercices.where(
       (exercice) =>
