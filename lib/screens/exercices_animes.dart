@@ -121,6 +121,18 @@ if (widget.nom == 'Tirage vertical') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Rowing à un bras') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_rowing_un_bras.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(380, 0, 860, 409),
+      Rect.fromLTRB(380, 416, 860, 828),
+      Rect.fromLTRB(380, 835, 860, 1245),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
