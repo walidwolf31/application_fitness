@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'bouton_accueil.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,7 +90,8 @@ class _NutritionPageState extends State<NutritionPage> {
     return PopScope(
       canPop: !_sauvegardeEnCours,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Nutrition')),
+        appBar: AppBar(title: const Text('Nutrition'),
+        actions: const [BoutonAccueil()],),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: repas == null || _sauvegardeEnCours ? null : _ajouterRepas,
           icon: const Icon(Icons.add),
