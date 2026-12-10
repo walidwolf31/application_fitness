@@ -145,6 +145,18 @@ if (widget.nom == 'Curl marteau') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Extension triceps à la poulie') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_extension_triceps.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(490, 0, 795, 404),
+      Rect.fromLTRB(490, 420, 795, 825),
+      Rect.fromLTRB(490, 841, 795, 1245),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
