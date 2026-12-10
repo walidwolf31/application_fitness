@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/theme_fitness.dart';
 import 'informations_personnelles_page.dart';
 import 'profil_page.dart';
 import 'statistiques_page.dart';
@@ -40,7 +41,22 @@ class ParametresPage extends StatelessWidget {
             children: [
               Text('À ta façon.', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 16),
+              ValueListenableBuilder<ThemeMode>(
+  valueListenable: modeThemeFitness,
+  builder: (context, mode, child) {
+    return SwitchListTile(
+      secondary: const Icon(Icons.dark_mode_outlined),
+      title: const Text('Mode sombre'),
+      value: mode == ThemeMode.dark,
+      onChanged: (actif) {
+        modeThemeFitness.value =
+            actif ? ThemeMode.dark : ThemeMode.light;
+      },
+    );
+  },
+),
               ListTile(
+                
                 title: const Text('Mon profil'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _ouvrir(
