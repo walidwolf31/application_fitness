@@ -72,6 +72,18 @@ class _ExerciceAnimeState extends State<ExerciceAnime>
         progression: _controleur.value,
       );
     }
+    if (widget.nom == 'Pont fessier') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_pont_fessier.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(220, 106, 965, 371),
+      Rect.fromLTRB(220, 510, 965, 773),
+      Rect.fromLTRB(220, 899, 965, 1175),
+    ],
+    progression: _controleur.value,
+  );
+}
 
     return CustomPaint(
       size: const Size(176, 100),
