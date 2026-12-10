@@ -87,7 +87,7 @@ child: Center(
                 onPressed: () => Navigator.push<void>(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => const SeancePage(nomExercice: 'nom'),
+                    builder: (_) =>  SeancePage(nomExercice: nom),
                   ),
                 ),
                 child: const Text('Démarrer'),
