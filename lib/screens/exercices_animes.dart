@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'illustration_exercice.dart';
+
 
 class ExerciceAnime extends StatefulWidget {
   const ExerciceAnime({
@@ -395,6 +395,33 @@ class _DessinExercice extends CustomPainter {
         ancien.progression != progression;
   }
 }
+const _posesMiniatures = <String, List<Offset>>{
+  'Squat': [
+    Offset(72, 27), Offset(65, 43), Offset(46, 65),
+    Offset(77, 70), Offset(64, 90), Offset(83, 53),
+    Offset(82, 39), Offset(67, 71), Offset(53, 90),
+  ],
+  'Pompes': [
+    Offset(107, 57), Offset(91, 63), Offset(55, 73),
+    Offset(34, 81), Offset(16, 90), Offset(75, 75),
+    Offset(94, 90), Offset(32, 79), Offset(15, 87),
+  ],
+  'Rowing avec haltères': [
+    Offset(94, 26), Offset(79, 37), Offset(45, 52),
+    Offset(61, 69), Offset(58, 90), Offset(57, 38),
+    Offset(64, 56), Offset(50, 68), Offset(44, 90),
+  ],
+  'Curl avec haltères': [
+    Offset(63, 18), Offset(63, 34), Offset(62, 57),
+    Offset(68, 74), Offset(70, 90), Offset(69, 52),
+    Offset(80, 36), Offset(56, 74), Offset(54, 90),
+  ],
+  'Développé épaules': [
+    Offset(64, 29), Offset(64, 44), Offset(64, 62),
+    Offset(72, 76), Offset(74, 90), Offset(83, 28),
+    Offset(84, 10), Offset(56, 76), Offset(54, 90),
+  ],
+};
 class MiniatureExercice extends StatelessWidget {
   const MiniatureExercice({super.key, required this.nom});
 
@@ -403,7 +430,14 @@ class MiniatureExercice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final couleurs = Theme.of(context).colorScheme;
-    final mouvement = _mouvements[nom];
+    final pose = _posesMiniatures[nom];
+final _Mouvement? mouvement = pose == null
+    ? _mouvements[nom]
+    : (
+        depart: pose,
+        arrivee: pose,
+        materiel: nom == 'Pompes' ? _Materiel.aucun : _Materiel.haltere,
+      );
 
     return Container(
       width: 68,
@@ -412,18 +446,18 @@ class MiniatureExercice extends StatelessWidget {
         color: couleurs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Center(
-        child: CustomPaint(
+    child: Center(
+  child: mouvement == null
+      ? Icon(Icons.fitness_center, color: couleurs.primary)
+      : CustomPaint(
           size: const Size(56, 42),
-          painter: mouvement == null
-              ? IllustrationExercice(nom: nom, couleur: couleurs.primary)
-              : _DessinExercice(
-                  mouvement: mouvement,
-                  couleur: couleurs.primary,
-                  progression: 0.65,
-                ),
+          painter: _DessinExercice(
+            mouvement: mouvement,
+            couleur: couleurs.primary,
+            progression: 0.65,
+          ),
         ),
-      ),
+),
     );
   }
 }
