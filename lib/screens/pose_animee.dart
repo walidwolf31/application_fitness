@@ -9,17 +9,19 @@ class PoseAnimee extends StatelessWidget {
     required this.taillePlanche,
     required this.cadres,
     required this.progression,
+    this.tailleAffichage = const Size(244, 96),
   });
 
   final String image;
   final Size taillePlanche;
   final List<Rect> cadres;
   final double progression;
+  final Size tailleAffichage;
 
   @override
   Widget build(BuildContext context) {
-    const largeur = 244.0;
-    const hauteur = 96.0;
+    final largeur = tailleAffichage.width;
+final hauteur = tailleAffichage.height;
 
     final index = (progression * (cadres.length - 1)).round();
     final cadre = cadres[index];

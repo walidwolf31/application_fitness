@@ -542,33 +542,71 @@ class _DessinExercice extends CustomPainter {
         ancien.progression != progression;
   }
 }
-const _posesMiniatures = <String, List<Offset>>{
-  'Squat': [
-    Offset(72, 27), Offset(65, 43), Offset(46, 65),
-    Offset(77, 70), Offset(64, 90), Offset(83, 53),
-    Offset(82, 39), Offset(67, 71), Offset(53, 90),
-  ],
-  'Pompes': [
-    Offset(107, 57), Offset(91, 63), Offset(55, 73),
-    Offset(34, 81), Offset(16, 90), Offset(75, 75),
-    Offset(94, 90), Offset(32, 79), Offset(15, 87),
-  ],
-  'Rowing avec haltères': [
-    Offset(94, 26), Offset(79, 37), Offset(45, 52),
-    Offset(61, 69), Offset(58, 90), Offset(57, 38),
-    Offset(64, 56), Offset(50, 68), Offset(44, 90),
-  ],
-  'Curl avec haltères': [
-    Offset(63, 18), Offset(63, 34), Offset(62, 57),
-    Offset(68, 74), Offset(70, 90), Offset(69, 52),
-    Offset(80, 36), Offset(56, 74), Offset(54, 90),
-  ],
-  'Développé épaules': [
-    Offset(64, 29), Offset(64, 44), Offset(64, 62),
-    Offset(72, 76), Offset(74, 90), Offset(83, 28),
-    Offset(84, 10), Offset(56, 76), Offset(54, 90),
-  ],
+const _miniaturesVegeta = <String, (String, Rect)>{
+  'Squat': ('vegeta_squat.png', Rect.fromLTRB(420, 907, 810, 1244)),
+  'Pompes': ('vegeta_pompes.png', Rect.fromLTRB(150, 475, 1140, 865)),
+  'Rowing avec haltères': (
+    'vegeta_rowing.png',
+    Rect.fromLTRB(490, 843, 755, 1242),
+  ),
+  'Curl avec haltères': (
+    'vegeta_curl.png',
+    Rect.fromLTRB(500, 842, 745, 1243),
+  ),
+  'Développé épaules': (
+    'vegeta_developpe_epaules.png',
+    Rect.fromLTRB(495, 833, 755, 1250),
+  ),
+  'Fentes arrière': (
+    'vegeta_fentes.png',
+    Rect.fromLTRB(471, 860, 801, 1228),
+  ),
+  'Pont fessier': (
+    'vegeta_pont_fessier.png',
+    Rect.fromLTRB(220, 899, 965, 1175),
+  ),
+  'Développé couché avec haltères': (
+    'vegeta_developpe_couche.png',
+    Rect.fromLTRB(240, 817, 960, 1205),
+  ),
+  'Pompes inclinées': (
+    'vegeta_pompes_inclinees.png',
+    Rect.fromLTRB(225, 480, 1075, 865),
+  ),
+  'Tirage vertical': (
+    'vegeta_tirage_vertical.png',
+    Rect.fromLTRB(470, 848, 820, 1254),
+  ),
+  'Rowing à un bras': (
+    'vegeta_rowing_un_bras.png',
+    Rect.fromLTRB(380, 835, 860, 1245),
+  ),
+  'Curl marteau': (
+    'vegeta_curl_marteau.png',
+    Rect.fromLTRB(500, 839, 750, 1254),
+  ),
+  'Extension triceps à la poulie': (
+    'vegeta_extension_triceps.png',
+    Rect.fromLTRB(490, 841, 795, 1245),
+  ),
+  'Élévations latérales': (
+    'vegeta_elevations_laterales.png',
+    Rect.fromLTRB(435, 842, 815, 1227),
+  ),
+  'Oiseau avec haltères': (
+    'vegeta_oiseau.png',
+    Rect.fromLTRB(360, 832, 890, 1235),
+  ),
+  'Jumping jacks': (
+    'vegeta_jumping_jacks.png',
+    Rect.fromLTRB(395, 832, 860, 1248),
+  ),
+  'Montées de genoux': (
+    'vegeta_montees_genoux.png',
+    Rect.fromLTRB(520, 832, 735, 1254),
+  ),
 };
+
 class MiniatureExercice extends StatelessWidget {
   const MiniatureExercice({super.key, required this.nom});
 
@@ -577,14 +615,7 @@ class MiniatureExercice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final couleurs = Theme.of(context).colorScheme;
-    final pose = _posesMiniatures[nom];
-final _Mouvement? mouvement = pose == null
-    ? _mouvements[nom]
-    : (
-        depart: pose,
-        arrivee: pose,
-        materiel: nom == 'Pompes' ? _Materiel.aucun : _Materiel.haltere,
-      );
+    final miniature = _miniaturesVegeta[nom];
 
     return Container(
       width: 68,
@@ -593,18 +624,17 @@ final _Mouvement? mouvement = pose == null
         color: couleurs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
-    child: Center(
-  child: mouvement == null
-      ? Icon(Icons.fitness_center, color: couleurs.primary)
-      : CustomPaint(
-          size: const Size(56, 42),
-          painter: _DessinExercice(
-            mouvement: mouvement,
-            couleur: couleurs.primary,
-            progression: 0.65,
-          ),
-        ),
-),
+      child: Center(
+        child: miniature == null
+            ? Icon(Icons.fitness_center, color: couleurs.primary)
+            : PoseAnimee(
+                image: 'assets/images/${miniature.$1}',
+                taillePlanche: const Size(1254, 1254),
+                cadres: [miniature.$2],
+                progression: 0,
+                tailleAffichage: const Size(60, 42),
+              ),
+      ),
     );
   }
 }
