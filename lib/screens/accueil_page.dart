@@ -32,7 +32,13 @@ final String courriel;
     final couleurs = theme.colorScheme;
     final profil = ProfilPage(nom: nom, courriel: courriel);
     final prenom = nom.trim().split(RegExp(r'\s+')).first;
-
+const icones = <String, IconData>{
+  'Entraînements': Icons.fitness_center,
+  'Mes programmes': Icons.assignment_outlined,
+  'Statistiques': Icons.bar_chart,
+  'Nutrition': Icons.restaurant_outlined,
+  'Paramètres': Icons.settings_outlined,
+};
     final raccourcis = <(String, Widget)>[
       ('Entraînements', const EntrainementsPage()),
       ('Mes programmes', const ProgrammesPage()),
@@ -144,10 +150,26 @@ final String courriel;
                           padding: const EdgeInsets.all(16),
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              titre,
-                              style: theme.textTheme.titleSmall,
-                            ),
+                            child: Column(
+  mainAxisAlignment: MainAxisAlignment.center,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Icon(
+      icones[titre] ?? Icons.chevron_right,
+      size: 22,
+      color: couleurs.primary,
+    ),
+    const SizedBox(height: 4),
+    Flexible(
+      child: Text(
+        titre,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall,
+      ),
+    ),
+  ],
+),
                           ),
                         ),
                       ),
