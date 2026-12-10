@@ -151,7 +151,7 @@ class _AccueilPageState extends State<AccueilPage> {
   elevation: 0,
   color: couleurs.surfaceContainerHigh,
   shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(24),
     side: BorderSide(
       color: couleurs.primary.withAlpha(150),
       width: 2,
