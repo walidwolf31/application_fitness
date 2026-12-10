@@ -47,9 +47,9 @@ class _RowingAnimeState extends State<RowingAnime>
       image: 'assets/images/vegeta_rowing.png',
       taillePlanche: const Size(1254, 1254),
       cadres: const [
-        Rect.fromLTRB(480, 0, 770, 406),
-        Rect.fromLTRB(480, 418, 770, 824),
-        Rect.fromLTRB(480, 835, 770, 1242),
+        Rect.fromLTRB(490, 6, 755, 405),
+  Rect.fromLTRB(490, 426, 755, 823),
+  Rect.fromLTRB(490, 843, 755, 1242),
       ],
       progression: _controleur.value,
     );
