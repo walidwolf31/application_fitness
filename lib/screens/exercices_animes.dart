@@ -169,6 +169,18 @@ if (widget.nom == 'Élévations latérales') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Oiseau avec haltères') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_oiseau.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(360, 0, 890, 401),
+      Rect.fromLTRB(360, 425, 890, 806),
+      Rect.fromLTRB(360, 832, 890, 1235),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
