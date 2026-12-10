@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'bouton_accueil.dart';
 import 'exercices_animes.dart';
 import 'developpe_epaules_anime.dart';
 import 'curl_anime.dart';
@@ -29,10 +30,9 @@ final List<String> consignes;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Exercice'),
-        backgroundColor: couleurs.surface,
-        foregroundColor: couleurs.onSurface,
-      ),
+  title: const Text('Exercice'),
+  actions: const [BoutonAccueil()],
+),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
