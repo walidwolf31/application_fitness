@@ -133,6 +133,18 @@ if (widget.nom == 'Rowing à un bras') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Curl marteau') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_curl_marteau.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(500, 0, 750, 418),
+      Rect.fromLTRB(500, 421, 750, 836),
+      Rect.fromLTRB(500, 839, 750, 1254),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
