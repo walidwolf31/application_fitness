@@ -97,6 +97,18 @@ if (widget.nom == 'Développé couché avec haltères') {
   );
 }
 
+if (widget.nom == 'Pompes inclinées') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_pompes_inclinees.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(225, 0, 1075, 471),
+      Rect.fromLTRB(225, 480, 1075, 865),
+      Rect.fromLTRB(225, 879, 1075, 1230),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
