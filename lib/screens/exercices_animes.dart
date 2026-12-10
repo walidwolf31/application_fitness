@@ -181,6 +181,18 @@ if (widget.nom == 'Oiseau avec haltères') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Jumping jacks') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_jumping_jacks.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(395, 0, 860, 413),
+      Rect.fromLTRB(395, 416, 860, 826),
+      Rect.fromLTRB(395, 832, 860, 1248),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
