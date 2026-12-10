@@ -37,6 +37,19 @@ class IllustrationExercice extends CustomPainter {
     canvas.scale(size.width / 128, size.height / 112);
 
     switch (nom) {
+      case 'Squat':
+  canvas.drawCircle(const Offset(65, 24), 8, trait);
+  ligne(const [Offset(64, 32), Offset(58, 49), Offset(47, 67)]);
+  ligne(const [Offset(47, 67), Offset(78, 72), Offset(67, 94)]);
+  ligne(const [Offset(47, 67), Offset(42, 78), Offset(40, 94)]);
+  ligne(const [Offset(37, 94), Offset(48, 94)]);
+  ligne(const [Offset(65, 94), Offset(78, 94)]);
+  ligne(const [Offset(58, 43), Offset(76, 51), Offset(82, 39)]);
+  ligne(const [Offset(34, 39), Offset(94, 39)]);
+  for (final x in [39.0, 89.0]) {
+    ligne([Offset(x, 31), Offset(x, 47)]);
+  }
+  break;
       case 'Pompes':
         canvas.drawCircle(const Offset(103, 49), 8, trait);
         ligne(const [Offset(95, 55), Offset(58, 67), Offset(20, 88)]);

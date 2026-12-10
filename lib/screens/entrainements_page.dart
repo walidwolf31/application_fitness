@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'exercices_animes.dart';
 import 'exercice_page.dart';
 import '../services/catalogue_exercices.dart';
 
@@ -63,7 +64,7 @@ class _EntrainementsPageState extends State<EntrainementsPage> {
               for (final exercice in exercicesVisibles)
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.fitness_center),
+                    leading: MiniatureExercice(nom: exercice.nom),
                     title: Text(exercice.nom),
                     subtitle: Text(exercice.groupe),
                     trailing: const Icon(Icons.chevron_right),

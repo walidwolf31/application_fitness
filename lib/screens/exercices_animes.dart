@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'illustration_exercice.dart';
 
 class ExerciceAnime extends StatefulWidget {
   const ExerciceAnime({
@@ -392,5 +393,37 @@ class _DessinExercice extends CustomPainter {
     return ancien.mouvement != mouvement ||
         ancien.couleur != couleur ||
         ancien.progression != progression;
+  }
+}
+class MiniatureExercice extends StatelessWidget {
+  const MiniatureExercice({super.key, required this.nom});
+
+  final String nom;
+
+  @override
+  Widget build(BuildContext context) {
+    final couleurs = Theme.of(context).colorScheme;
+    final mouvement = _mouvements[nom];
+
+    return Container(
+      width: 68,
+      height: 48,
+      decoration: BoxDecoration(
+        color: couleurs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: CustomPaint(
+          size: const Size(56, 42),
+          painter: mouvement == null
+              ? IllustrationExercice(nom: nom, couleur: couleurs.primary)
+              : _DessinExercice(
+                  mouvement: mouvement,
+                  couleur: couleurs.primary,
+                  progression: 0.65,
+                ),
+        ),
+      ),
+    );
   }
 }
