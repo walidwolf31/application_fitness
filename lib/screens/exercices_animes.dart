@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-
+import 'pose_animee.dart';
 class ExerciceAnime extends StatefulWidget {
   const ExerciceAnime({
     super.key,
@@ -58,16 +58,31 @@ class _ExerciceAnimeState extends State<ExerciceAnime>
       mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedBuilder(
-          animation: _controleur,
-          builder: (context, child) => CustomPaint(
-            size: const Size(176, 100),
-            painter: _DessinExercice(
-              mouvement: mouvement,
-              couleur: widget.couleur,
-              progression: Curves.easeInOut.transform(_controleur.value),
-            ),
-          ),
-        ),
+  animation: _controleur,
+  builder: (context, child) {
+    if (widget.nom == 'Fentes arrière') {
+      return PoseAnimee(
+        image: 'assets/images/vegeta_fentes.png',
+        taillePlanche: const Size(1254, 1254),
+        cadres: const [
+          Rect.fromLTRB(375, 0, 705, 415),
+          Rect.fromLTRB(422, 422, 752, 831),
+          Rect.fromLTRB(471, 860, 801, 1228),
+        ],
+        progression: _controleur.value,
+      );
+    }
+
+    return CustomPaint(
+      size: const Size(176, 100),
+      painter: _DessinExercice(
+        mouvement: mouvement,
+        couleur: widget.couleur,
+        progression: Curves.easeInOut.transform(_controleur.value),
+      ),
+    );
+  },
+),
         TextButton.icon(
           onPressed: _basculer,
           icon: Icon(enCours ? Icons.pause : Icons.play_arrow),
