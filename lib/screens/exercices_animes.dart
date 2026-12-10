@@ -193,6 +193,18 @@ if (widget.nom == 'Jumping jacks') {
     progression: _controleur.value,
   );
 }
+if (widget.nom == 'Montées de genoux') {
+  return PoseAnimee(
+    image: 'assets/images/vegeta_montees_genoux.png',
+    taillePlanche: const Size(1254, 1254),
+    cadres: const [
+      Rect.fromLTRB(520, 0, 735, 417),
+      Rect.fromLTRB(520, 418, 735, 829),
+      Rect.fromLTRB(520, 832, 735, 1254),
+    ],
+    progression: _controleur.value,
+  );
+}
     return CustomPaint(
       size: const Size(176, 100),
       painter: _DessinExercice(
