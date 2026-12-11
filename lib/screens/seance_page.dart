@@ -7,9 +7,14 @@ import 'recuperation_page.dart';
 import 'seance_terminee_page.dart';
 
 class SeancePage extends StatefulWidget {
-  const SeancePage({super.key, required this.nomExercice});
+  const SeancePage({
+    super.key,
+    required this.nomExercice,
+    this.etapeProgramme,
+  });
 
   final String nomExercice;
+  final EtapeProgramme? etapeProgramme;
 
   @override
   State<SeancePage> createState() => _SeancePageState();
@@ -18,6 +23,7 @@ class SeancePage extends StatefulWidget {
 class _SeancePageState extends State<SeancePage> {
   final Stopwatch _chronometre = Stopwatch();
   Timer? _minuteur;
+  bool _terminee = false;
 
   @override
   void initState() {
@@ -52,15 +58,17 @@ class _SeancePageState extends State<SeancePage> {
 
     Navigator.push<void>(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => const RecuperationPage(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const RecuperationPage()),
     );
   }
 
   void _terminerSeance() {
+    if (_terminee) return;
+    _terminee = true;
     _arreterChronometre();
+
     final nomExercice = widget.nomExercice;
+    final etape = widget.etapeProgramme;
     final duree = _chronometre.elapsed;
 
     historiqueSeances.ajouter(duree, nom: nomExercice);
@@ -71,6 +79,7 @@ class _SeancePageState extends State<SeancePage> {
         builder: (_) => SeanceTermineePage(
           nomExercice: nomExercice,
           duree: duree,
+          etapeProgramme: etape,
         ),
       ),
     );

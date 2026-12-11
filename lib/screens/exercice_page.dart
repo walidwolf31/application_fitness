@@ -1,44 +1,55 @@
 import 'package:flutter/material.dart';
 
 import 'bouton_accueil.dart';
-import 'exercices_animes.dart';
-import 'developpe_epaules_anime.dart';
 import 'curl_anime.dart';
-import 'rowing_anime.dart';
+import 'developpe_epaules_anime.dart';
+import 'exercices_animes.dart';
 import 'pompes_animees.dart';
-import 'squat_anime.dart';
+import 'rowing_anime.dart';
 import 'seance_page.dart';
+import 'seance_terminee_page.dart';
+import 'squat_anime.dart';
 
 class ExercicePage extends StatelessWidget {
   const ExercicePage({
-  super.key,
-  required this.nom,
-  required this.groupe,
-  required this.description,
-  required this.consignes,
-});
+    super.key,
+    required this.nom,
+    required this.groupe,
+    required this.description,
+    required this.consignes,
+    this.etapeProgramme,
+  });
 
-final String nom;
-final String groupe;
-final String description;
-final List<String> consignes;
+  final String nom;
+  final String groupe;
+  final String description;
+  final List<String> consignes;
+  final EtapeProgramme? etapeProgramme;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final couleurs = theme.colorScheme;
+    final etape = etapeProgramme;
 
     return Scaffold(
       appBar: AppBar(
-  title: const Text('Exercice'),
-  actions: const [BoutonAccueil()],
-),
+        title: const Text('Exercice'),
+        actions: const [BoutonAccueil()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              if (etape != null) ...[
+                Text(
+                  '${etape.nom} · Exercice ${etape.numero} sur ${etape.total}',
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 12),
+              ],
               Text(
                 groupe.toUpperCase(),
                 style: theme.textTheme.labelMedium,
@@ -49,21 +60,24 @@ final List<String> consignes;
               Text(description),
               const SizedBox(height: 20),
               Container(
-  height: 160,
-  decoration: BoxDecoration(
-    color: couleurs.surfaceContainerHighest,
-    borderRadius: BorderRadius.circular(16),
-  ),
-child: Center(
-  child: switch (nom) {
-    'Squat' => SquatAnime(couleur: couleurs.primary),
-    'Pompes' => PompesAnimees(couleur: couleurs.primary),
-    'Rowing avec haltères' => RowingAnime(couleur: couleurs.primary),
-    'Curl avec haltères' => CurlAnime(couleur: couleurs.primary),
-    'Développé épaules' => DeveloppeEpaulesAnime(couleur: couleurs.primary),
-    _ => ExerciceAnime(nom: nom, couleur: couleurs.primary),
-  },
-),
+                height: 160,
+                decoration: BoxDecoration(
+                  color: couleurs.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: switch (nom) {
+                    'Squat' => SquatAnime(couleur: couleurs.primary),
+                    'Pompes' => PompesAnimees(couleur: couleurs.primary),
+                    'Rowing avec haltères' =>
+                      RowingAnime(couleur: couleurs.primary),
+                    'Curl avec haltères' =>
+                      CurlAnime(couleur: couleurs.primary),
+                    'Développé épaules' =>
+                      DeveloppeEpaulesAnime(couleur: couleurs.primary),
+                    _ => ExerciceAnime(nom: nom, couleur: couleurs.primary),
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               const Row(
@@ -80,14 +94,17 @@ child: Center(
               const SizedBox(height: 16),
               Text('Consignes', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              for (int index = 0; index < consignes.length; index++)
-  Text('${index + 1}. ${consignes[index]}'),
+              for (final (index, consigne) in consignes.indexed)
+                Text('${index + 1}. $consigne'),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.push<void>(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) =>  SeancePage(nomExercice: nom),
+                    builder: (_) => SeancePage(
+                      nomExercice: nom,
+                      etapeProgramme: etape,
+                    ),
                   ),
                 ),
                 child: const Text('Démarrer'),
@@ -116,4 +133,3 @@ class _IndicateurExercice extends StatelessWidget {
     );
   }
 }
-
