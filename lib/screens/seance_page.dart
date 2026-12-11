@@ -82,6 +82,7 @@ class _SeancePageState extends State<SeancePage> {
     final etape = widget.etapeProgramme;
     final duree = _chronometre.elapsed;
 
+
     historiqueSeances.ajouter(
       duree,
       nom: nomExercice,
