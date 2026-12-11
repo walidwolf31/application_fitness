@@ -234,7 +234,7 @@ class _NutritionPageState extends State<NutritionPage> {
                   if (_repasDuJour == null)
                     const Text('Connecte-toi pour retrouver tes repas.')
                   else if (resultat.hasError)
-                    const Text('Impossible de charger les repas.')
+  const Text('Impossible de charger les repas.')
                   else if (!resultat.hasData)
                     const Center(child: CircularProgressIndicator())
                   else ...[
