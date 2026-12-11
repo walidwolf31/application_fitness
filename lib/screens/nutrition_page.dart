@@ -1,7 +1,8 @@
-import 'dart:convert';
 
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bouton_accueil.dart';
 
@@ -18,106 +19,85 @@ class NutritionPage extends StatefulWidget {
 }
 
 class _NutritionPageState extends State<NutritionPage> {
-  final _stockage = SharedPreferencesAsync();
-
-  late final String _cleDuJour;
-  List<_Repas>? _repas;
-  bool _erreurChargement = false;
+  CollectionReference<Map<String, dynamic>>? _collection;
+  Stream<QuerySnapshot<Map<String, dynamic>>>? _repasDuJour;
+  late final String _jour;
   bool _sauvegardeEnCours = false;
 
   @override
   void initState() {
     super.initState();
+
     final date = DateTime.now();
-    _cleDuJour = 'fitness.repas.${date.year}-${date.month}-${date.day}';
-    _charger();
-  }
+    _jour = '${date.year}-${date.month}-${date.day}';
 
-  Future<void> _charger() async {
-    try {
-      final donnees = await _stockage.getStringList(_cleDuJour) ?? [];
-      final repas = donnees.map((texte) {
-        final entree = jsonDecode(texte) as Map<String, dynamic>;
-        final categorie = entree['categorie'];
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur != null) {
+      final collection = FirebaseFirestore.instance
+          .collection('utilisateurs')
+          .doc(utilisateur.uid)
+          .collection('repas');
 
-        return (
-          nom: entree['nom'] as String,
-          calories: entree['calories'] as int,
-          categorie: categorie is String && _categories.contains(categorie)
-              ? categorie
-              : null,
-        );
-      }).toList();
-
-      if (!mounted) return;
-      setState(() => _repas = repas);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _erreurChargement = true);
+      _collection = collection;
+      _repasDuJour = collection.where('jour', isEqualTo: _jour).snapshots();
     }
   }
 
-  Future<void> _enregistrer(List<_Repas> nouvelleListe) async {
-    if (_sauvegardeEnCours) return;
+  Future<void> _sauvegarder(Future<void> Function() action) async {
+    if (!mounted || _sauvegardeEnCours) return;
+
     setState(() => _sauvegardeEnCours = true);
-
     try {
-      await _stockage.setStringList(_cleDuJour, [
-        for (final repas in nouvelleListe)
-          jsonEncode({
-            'nom': repas.nom,
-            'calories': repas.calories,
-            'categorie': repas.categorie,
-          }),
-      ]);
-
-      if (!mounted) return;
-      setState(() => _repas = nouvelleListe);
-    } catch (_) {
+      await action();
+    } on FirebaseException {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de sauvegarder les repas.')),
+        const SnackBar(content: Text('Impossible de sauvegarder le changement.')),
       );
     } finally {
-      if (mounted) {
-        setState(() => _sauvegardeEnCours = false);
-      }
+      if (mounted) setState(() => _sauvegardeEnCours = false);
     }
   }
 
-  Future<void> _ouvrirFormulaire({int? index}) async {
-    final repas = _repas;
-    if (repas == null || _sauvegardeEnCours) return;
+  Future<void> _ouvrirFormulaire({
+    DocumentReference<Map<String, dynamic>>? document,
+    _Repas? repasInitial,
+  }) async {
+    final collection = _collection;
+    if (collection == null || _sauvegardeEnCours) return;
 
-    final resultat = await showDialog<_Repas>(
+    final repas = await showDialog<_Repas>(
       context: context,
-      builder: (_) => _FormulaireRepas(
-        repasInitial: index == null ? null : repas[index],
-      ),
+      builder: (_) => _FormulaireRepas(repasInitial: repasInitial),
     );
+    if (!mounted || repas == null) return;
 
-    if (!mounted || resultat == null) return;
+    final donnees = <String, dynamic>{
+      'jour': _jour,
+      'nom': repas.nom,
+      'calories': repas.calories,
+      'categorie': repas.categorie,
+    };
 
-    final nouvelleListe = List<_Repas>.of(repas);
-    if (index == null) {
-      nouvelleListe.add(resultat);
-    } else {
-      nouvelleListe[index] = resultat;
-    }
-
-    await _enregistrer(nouvelleListe);
+    await _sauvegarder(() async {
+      if (document == null) {
+        await collection.add(donnees);
+      } else {
+        await document.update(donnees);
+      }
+    });
   }
 
-  Future<void> _supprimer(int index) async {
-    final repas = _repas;
-    if (repas == null || _sauvegardeEnCours) return;
-
+  Future<void> _supprimer(
+    DocumentReference<Map<String, dynamic>> document,
+    String nom,
+  ) async {
     final confirme = await showDialog<bool>(
       context: context,
       builder: (dialogue) => AlertDialog(
         title: const Text('Supprimer le repas ?'),
-        content: Text('Veux-tu supprimer « ${repas[index].nom} » ?'),
+        content: Text('Veux-tu supprimer « $nom » ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogue, false),
@@ -132,17 +112,19 @@ class _NutritionPageState extends State<NutritionPage> {
     );
 
     if (!mounted || confirme != true) return;
-    await _enregistrer(List<_Repas>.of(repas)..removeAt(index));
+    await _sauvegarder(document.delete);
   }
 
-  Widget _section(String categorie, List<_Repas> repas) {
-    final entrees = repas.indexed
-        .where((entree) => (entree.$2.categorie ?? _nonClasses) == categorie)
-        .toList();
-
+  Widget _section(
+    String categorie,
+    List<({
+      DocumentReference<Map<String, dynamic>> document,
+      _Repas repas,
+    })> entrees,
+  ) {
     final sousTotal = entrees.fold<int>(
       0,
-      (somme, entree) => somme + entree.$2.calories,
+      (somme, entree) => somme + entree.repas.calories,
     );
 
     return Card(
@@ -161,13 +143,10 @@ class _NutritionPageState extends State<NutritionPage> {
                 child: Text('Aucun repas'),
               ),
             ),
-          for (final (index, entree) in entrees)
+          for (final entree in entrees)
             ListTile(
-              title: Text(entree.nom),
-              subtitle: Text('${entree.calories} kcal'),
-              onTap: _sauvegardeEnCours
-                  ? null
-                  : () => _ouvrirFormulaire(index: index),
+              title: Text(entree.repas.nom),
+              subtitle: Text('${entree.repas.calories} kcal'),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -176,14 +155,17 @@ class _NutritionPageState extends State<NutritionPage> {
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: _sauvegardeEnCours
                         ? null
-                        : () => _ouvrirFormulaire(index: index),
+                        : () => _ouvrirFormulaire(
+                              document: entree.document,
+                              repasInitial: entree.repas,
+                            ),
                   ),
                   IconButton(
                     tooltip: 'Supprimer le repas',
                     icon: const Icon(Icons.delete_outline),
                     onPressed: _sauvegardeEnCours
                         ? null
-                        : () => _supprimer(index),
+                        : () => _supprimer(entree.document, entree.repas.nom),
                   ),
                 ],
               ),
@@ -195,61 +177,96 @@ class _NutritionPageState extends State<NutritionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final repas = _repas;
-    final total = repas?.fold<int>(
-      0,
-      (somme, entree) => somme + entree.calories,
-    ) ?? 0;
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: _repasDuJour,
+      builder: (context, resultat) {
+        final entrees = <({
+          DocumentReference<Map<String, dynamic>> document,
+          _Repas repas,
+        })>[];
 
-    return PopScope(
-      canPop: !_sauvegardeEnCours,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Nutrition'),
-          actions: const [BoutonAccueil()],
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: repas == null || _sauvegardeEnCours
-              ? null
-              : () => _ouvrirFormulaire(),
-          icon: const Icon(Icons.add),
-          label: const Text('Ajouter un repas'),
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
-              children: [
-                if (_erreurChargement)
-                  FilledButton(
-                    onPressed: () {
-                      setState(() => _erreurChargement = false);
-                      _charger();
-                    },
-                    child: const Text('Chargement impossible. Réessayer'),
-                  )
-                else if (repas == null)
-                  const Center(child: CircularProgressIndicator())
-                else ...[
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.restaurant_outlined),
-                      title: const Text('Total du jour'),
-                      subtitle: Text('$total kcal'),
+        for (final document in resultat.data?.docs ?? []) {
+          final donnees = document.data();
+          final nom = donnees['nom'];
+          final calories = donnees['calories'];
+          final categorie = donnees['categorie'];
+
+          if (nom is! String || calories is! int) continue;
+
+          entrees.add((
+            document: document.reference,
+            repas: (
+              nom: nom,
+              calories: calories,
+              categorie: categorie is String && _categories.contains(categorie)
+                  ? categorie
+                  : null,
+            ),
+          ));
+        }
+
+        final total = entrees.fold<int>(
+          0,
+          (somme, entree) => somme + entree.repas.calories,
+        );
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Nutrition'),
+            actions: const [BoutonAccueil()],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _repasDuJour == null ||
+                    !resultat.hasData ||
+                    resultat.hasError ||
+                    _sauvegardeEnCours
+                ? null
+                : () => _ouvrirFormulaire(),
+            icon: const Icon(Icons.add),
+            label: const Text('Ajouter un repas'),
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+                children: [
+                  if (_repasDuJour == null)
+                    const Text('Connecte-toi pour retrouver tes repas.')
+                  else if (resultat.hasError)
+                    const Text('Impossible de charger les repas.')
+                  else if (!resultat.hasData)
+                    const Center(child: CircularProgressIndicator())
+                  else ...[
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.restaurant_outlined),
+                        title: const Text('Total du jour'),
+                        subtitle: Text('$total kcal'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  for (final categorie in _categories)
-                    _section(categorie, repas),
-                  if (repas.any((entree) => entree.categorie == null))
-                    _section(_nonClasses, repas),
+                    const SizedBox(height: 16),
+                    for (final categorie in _categories)
+                      _section(
+                        categorie,
+                        entrees
+                            .where((entree) => entree.repas.categorie == categorie)
+                            .toList(),
+                      ),
+                    if (entrees.any((entree) => entree.repas.categorie == null))
+                      _section(
+                        _nonClasses,
+                        entrees
+                            .where((entree) => entree.repas.categorie == null)
+                            .toList(),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
