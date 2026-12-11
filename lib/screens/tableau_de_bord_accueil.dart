@@ -1,7 +1,6 @@
-import 'dart:convert';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/historique_seances.dart';
 
@@ -13,17 +12,39 @@ class TableauDeBordAccueil extends StatefulWidget {
 }
 
 class _TableauDeBordAccueilState extends State<TableauDeBordAccueil> {
-  late final Future<int> _calories = _lireCaloriesDuJour();
+  Stream<int>? _calories;
 
-  Future<int> _lireCaloriesDuJour() async {
+  @override
+  void initState() {
+    super.initState();
+
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur == null) return;
+
     final date = DateTime.now();
-    final cle = 'fitness.repas.${date.year}-${date.month}-${date.day}';
-    final repas = await SharedPreferencesAsync().getStringList(cle);
+    final jour = '${date.year}-${date.month}-${date.day}';
 
-    return (repas ?? const <String>[]).fold<int>(0, (total, texte) {
-      final entree = jsonDecode(texte) as Map<String, dynamic>;
-      return total + (entree['calories'] as int);
-    });
+    _calories = FirebaseFirestore.instance
+        .collection('utilisateurs')
+        .doc(utilisateur.uid)
+        .collection('repas')
+        .where('jour', isEqualTo: jour)
+        .snapshots()
+        .map((resultat) {
+          var total = 0;
+
+          for (final document in resultat.docs) {
+            final donnees = document.data();
+            final nom = donnees['nom'];
+            final calories = donnees['calories'];
+
+            if (nom is String && calories is int) {
+              total += calories;
+            }
+          }
+
+          return total;
+        });
   }
 
   @override
@@ -41,12 +62,14 @@ class _TableauDeBordAccueilState extends State<TableauDeBordAccueil> {
       margin: EdgeInsets.zero,
       child: Column(
         children: [
-          FutureBuilder<int>(
-            future: _calories,
+          StreamBuilder<int>(
+            stream: _calories,
             builder: (context, resultat) {
               final String valeur;
 
-              if (resultat.hasError) {
+              if (_calories == null) {
+                valeur = 'Connecte-toi pour voir ton total.';
+              } else if (resultat.hasError) {
                 valeur = 'Total indisponible';
               } else if (resultat.hasData) {
                 valeur = '${resultat.data} kcal';
