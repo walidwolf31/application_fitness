@@ -73,21 +73,37 @@ class _SeancePageState extends State<SeancePage> {
     setState(() => _series.add(serie));
   }
 
-  void _terminerSeance() {
+    Future<void> _terminerSeance() async {
     if (_terminee) return;
-    _terminee = true;
-    _arreterChronometre();
+
+    setState(() {
+      _terminee = true;
+      _arreterChronometre();
+    });
 
     final nomExercice = widget.nomExercice;
     final etape = widget.etapeProgramme;
     final duree = _chronometre.elapsed;
 
+    try {
+      await historiqueSeances.ajouter(
+        duree,
+        nom: nomExercice,
+        series: _series,
+      );
+    } catch (_) {
+      if (!mounted) return;
 
-    historiqueSeances.ajouter(
-      duree,
-      nom: nomExercice,
-      series: _series,
-    );
+      setState(() => _terminee = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('La séance n’a pas été sauvegardée. Réessaie.'),
+        ),
+      );
+      return;
+    }
+
+    if (!mounted) return;
 
     Navigator.pushReplacement<void, void>(
       context,
@@ -190,7 +206,7 @@ class _SeancePageState extends State<SeancePage> {
                 ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: _terminerSeance,
+                onPressed: _terminee ? null : _terminerSeance,
                 child: const Text('Terminer la séance'),
               ),
               TextButton(

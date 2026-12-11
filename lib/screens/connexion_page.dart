@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../services/historique_seances.dart';
 import 'accueil_page.dart';
 import 'inscription_page.dart';
 import 'interrupteur_theme.dart';
@@ -87,6 +88,19 @@ class _ConnexionPageState extends State<ConnexionPage> {
 
       if (!mounted) return;
 
+      try {
+        await historiqueSeances.charger(utilisateur.uid);
+      } on FirebaseException {
+        await auth.signOut();
+        if (!mounted) return;
+
+        setState(() {
+          _message = 'Impossible de charger les séances. Réessaie dans un instant.';
+        });
+        return;
+      }
+
+      if (!mounted) return;
       final nom = utilisateur.displayName?.trim();
       _motDePasseController.clear();
 
