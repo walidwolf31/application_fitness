@@ -155,24 +155,28 @@ class _CreerProgrammePageState extends State<CreerProgrammePage> {
       return 'Estimation indisponible pour le poids actuel ou le poids cible.';
     }
 
-    final variation = cible - poids;
-    final ajustement = variation * 7700 / (semaines * 7);
-    if (ajustement.abs() > 500) {
-      return 'Essaie un délai plus long pour afficher une estimation.';
-    }
-
-    final repos = 10 * poids + 6.25 * tailleCm - 5 * age + _sexe!.constante;
+        final repos = 10 * poids + 6.25 * tailleCm - 5 * age + _sexe!.constante;
     final maintien = repos * _activite.facteur;
+    final caloriesMaintien = (maintien / 50).round() * 50;
+
+        final variation = cible - poids;
+    final ajustement = variation * 7700 / (semaines * 7);
     final objectif = maintien + ajustement;
-    if (objectif < 1500) {
-      return 'Estimation indisponible pour cet objectif et ce délai.';
+
+    if (objectif <= 0) {
+      return 'Ce délai donne un résultat inférieur ou égal à 0 kcal par jour.';
     }
 
     final calories = (objectif / 50).round() * 50;
-    final messageDelai = variation == 0
-        ? 'Estimation pour maintenir ton poids.'
-        : 'Estimation pour un objectif sur $semaines semaines.';
-    return 'Environ $calories kcal par jour\n$messageDelai';
+
+    if (ajustement.abs() > 500 || objectif < 1500) {
+      return 'Simulation théorique · environ $calories kcal par jour\n'
+          'Délai saisi · $semaines semaines\n'
+          'Ce délai donne une estimation très éloignée de tes besoins habituels. Évite d’utiliser ce chiffre comme objectif quotidien.';
+    }
+
+    return 'Objectif estimé · environ $calories kcal par jour\n'
+        'Délai saisi · $semaines semaines';
   }
 
   void _genererProgramme() {
