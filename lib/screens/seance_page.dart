@@ -22,6 +22,7 @@ class SeancePage extends StatefulWidget {
 
 class _SeancePageState extends State<SeancePage> {
   final Stopwatch _chronometre = Stopwatch();
+  final List<SerieEffectuee> _series = [];
   Timer? _minuteur;
   bool _terminee = false;
 
@@ -62,6 +63,16 @@ class _SeancePageState extends State<SeancePage> {
     );
   }
 
+  Future<void> _ajouterSerie() async {
+    final serie = await showDialog<SerieEffectuee>(
+      context: context,
+      builder: (_) => const _FormulaireSerie(),
+    );
+
+    if (!mounted || serie == null) return;
+    setState(() => _series.add(serie));
+  }
+
   void _terminerSeance() {
     if (_terminee) return;
     _terminee = true;
@@ -71,7 +82,11 @@ class _SeancePageState extends State<SeancePage> {
     final etape = widget.etapeProgramme;
     final duree = _chronometre.elapsed;
 
-    historiqueSeances.ajouter(duree, nom: nomExercice);
+    historiqueSeances.ajouter(
+      duree,
+      nom: nomExercice,
+      series: _series,
+    );
 
     Navigator.pushReplacement<void, void>(
       context,
@@ -159,6 +174,20 @@ class _SeancePageState extends State<SeancePage> {
                 child: const Text('Repos · 60 secondes'),
               ),
               const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _ajouterSerie,
+                icon: const Icon(Icons.add),
+                label: const Text('Ajouter une série'),
+              ),
+              for (final (index, serie) in _series.indexed)
+                ListTile(
+                  title: Text('Série ${index + 1}'),
+                  subtitle: Text(
+                    '${serie.repetitions} répétitions'
+                    '${serie.chargeKg == null ? '' : ' à ${serie.chargeKg} kg'}',
+                  ),
+                ),
+              const SizedBox(height: 16),
               FilledButton(
                 onPressed: _terminerSeance,
                 child: const Text('Terminer la séance'),
@@ -171,6 +200,100 @@ class _SeancePageState extends State<SeancePage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FormulaireSerie extends StatefulWidget {
+  const _FormulaireSerie();
+
+  @override
+  State<_FormulaireSerie> createState() => _FormulaireSerieState();
+}
+
+class _FormulaireSerieState extends State<_FormulaireSerie> {
+  final _formulaire = GlobalKey<FormState>();
+  final _repetitions = TextEditingController();
+  final _charge = TextEditingController();
+
+  double? _lireCharge(String texte) {
+    return double.tryParse(texte.trim().replaceAll(',', '.'));
+  }
+
+  @override
+  void dispose() {
+    _repetitions.dispose();
+    _charge.dispose();
+    super.dispose();
+  }
+
+  void _enregistrer() {
+    if (!_formulaire.currentState!.validate()) return;
+
+    Navigator.pop<SerieEffectuee>(
+      context,
+      (
+        repetitions: int.parse(_repetitions.text.trim()),
+        chargeKg: _lireCharge(_charge.text),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Ajouter une série'),
+      scrollable: true,
+      content: Form(
+        key: _formulaire,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _repetitions,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Répétitions'),
+              validator: (texte) {
+                final nombre = int.tryParse((texte ?? '').trim());
+                return nombre == null || nombre < 1
+                    ? 'Entre au moins une répétition.'
+                    : null;
+              },
+            ),
+            TextFormField(
+              controller: _charge,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Charge en kg (facultative)',
+              ),
+              validator: (texte) {
+                final saisie = (texte ?? '').trim();
+                if (saisie.isEmpty) return null;
+
+                final charge = _lireCharge(saisie);
+                return charge == null || !charge.isFinite || charge < 0
+                    ? 'Entre une charge valide.'
+                    : null;
+              },
+              onFieldSubmitted: (_) => _enregistrer(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: _enregistrer,
+          child: const Text('Enregistrer la série'),
+        ),
+      ],
     );
   }
 }

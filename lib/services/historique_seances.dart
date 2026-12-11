@@ -1,15 +1,30 @@
-class HistoriqueSeances {
-  final List<({DateTime date, Duration duree, String? nom})> _seances = [];
+typedef SerieEffectuee = ({int repetitions, double? chargeKg});
 
-  void ajouter(Duration duree, {required String nom}) {
+typedef SeanceEnregistree = ({
+  DateTime date,
+  Duration duree,
+  String? nom,
+  List<SerieEffectuee> series,
+});
+
+class HistoriqueSeances {
+  final List<SeanceEnregistree> _seances = [];
+
+  void ajouter(
+    Duration duree, {
+    required String nom,
+    List<SerieEffectuee> series = const [],
+  }) {
     _seances.add((
-    date: DateTime.now(),
-    duree: duree,
-    nom: nom,
-  ));
-}
-Iterable<({DateTime date, Duration duree, String? nom})>
-    get seancesRecentes => _seances.reversed;
+      date: DateTime.now(),
+      duree: duree,
+      nom: nom,
+      series: List<SerieEffectuee>.unmodifiable(series),
+    ));
+  }
+
+  Iterable<SeanceEnregistree> get seancesRecentes => _seances.reversed;
+
   int get nombreSeances => _seances.length;
 
   Duration get dureeTotale {
