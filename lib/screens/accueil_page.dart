@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'interrupteur_theme.dart';
 import 'entrainements_page.dart';
 import 'menu_page.dart';
 import 'nutrition_page.dart';
@@ -107,6 +108,8 @@ class _AccueilPageState extends State<AccueilPage> {
               ),
               const SizedBox(height: 12),
               const Text('Prêt pour l’entraînement ?'),
+              const SizedBox(height: 12),
+const InterrupteurTheme(),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(20),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'interrupteur_theme.dart';
 import 'accueil_page.dart';
 import 'inscription_page.dart';
 import 'mot_de_passe_oublie_page.dart';
@@ -116,6 +117,8 @@ class _ConnexionPageState extends State<ConnexionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const InterrupteurTheme(),
+const SizedBox(height: 16),
                   Text('BIENVENUE', style: theme.textTheme.labelMedium),
                   const SizedBox(height: 16),
                   Text(
