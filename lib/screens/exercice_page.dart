@@ -17,6 +17,8 @@ class ExercicePage extends StatelessWidget {
     required this.groupe,
     required this.description,
     required this.consignes,
+    this.series = 3,
+  this.repetitions = 12,
     this.etapeProgramme,
   });
 
@@ -24,6 +26,8 @@ class ExercicePage extends StatelessWidget {
   final String groupe;
   final String description;
   final List<String> consignes;
+  final int series;
+final int repetitions;
   final EtapeProgramme? etapeProgramme;
 
   @override
@@ -80,15 +84,17 @@ class ExercicePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Row(
-                children: [
-                  Expanded(child: _IndicateurExercice(texte: '3 séries')),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: _IndicateurExercice(texte: '12 répétitions'),
-                  ),
-                ],
-              ),
+             Row(
+  children: [
+    Expanded(
+      child: _IndicateurExercice(texte: '$series séries'),
+    ),
+    const SizedBox(width: 12),
+    Expanded(
+      child: _IndicateurExercice(texte: '$repetitions répétitions'),
+    ),
+  ],
+),
               const SizedBox(height: 12),
               const Text('Repos · 60 secondes'),
               const SizedBox(height: 16),
