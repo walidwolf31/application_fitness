@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'creer_programme_page.dart';
 import 'detail_programme_page.dart';
 import 'bouton_accueil.dart';
+
 
 class ProgrammesPage extends StatefulWidget {
   const ProgrammesPage({super.key});
@@ -83,6 +85,17 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
       body: ListView(
   padding: const EdgeInsets.all(16),
   children: [
+    FilledButton.icon(
+  icon: const Icon(Icons.add),
+  label: const Text('Créer mon programme'),
+  onPressed: () => Navigator.push<void>(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => const CreerProgrammePage(),
+    ),
+  ),
+),
+const SizedBox(height: 12),
     if (!_programmes.any(
       (nom) => nom.trim().toLowerCase() == 'prise de masse',
     ))
