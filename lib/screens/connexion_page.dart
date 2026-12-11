@@ -1,8 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'interrupteur_theme.dart';
 import 'accueil_page.dart';
 import 'inscription_page.dart';
+import 'interrupteur_theme.dart';
 import 'mot_de_passe_oublie_page.dart';
 
 class ConnexionPage extends StatefulWidget {
@@ -13,37 +14,27 @@ class ConnexionPage extends StatefulWidget {
 }
 
 class _ConnexionPageState extends State<ConnexionPage> {
-  static final Map<String, ({String nom, String motDePasse})> _comptes = {
-    'walid@yahoo.com': (nom: 'Walid Dahmane', motDePasse: '12345678'),
-  };
-
   final _formKey = GlobalKey<FormState>();
   final _courrielController = TextEditingController();
   final _motDePasseController = TextEditingController();
 
-  String? _erreurConnexion;
+  bool _enCours = false;
+  bool _afficherRenvoi = false;
+  String? _message;
 
   Future<void> _ouvrirInscription() async {
-    final compte = await Navigator.push<
-        ({String nom, String courriel, String motDePasse})>(
+    final courriel = await Navigator.push<String>(
       context,
-      MaterialPageRoute<({String nom, String courriel, String motDePasse})>(
-        builder: (_) => InscriptionPage(
-          courrielExiste: _comptes.containsKey,
-        ),
-      ),
+      MaterialPageRoute<String>(builder: (_) => const InscriptionPage()),
     );
 
-    if (!mounted || compte == null) return;
+    if (!mounted || courriel == null) return;
 
     setState(() {
-      _comptes[compte.courriel] = (
-        nom: compte.nom,
-        motDePasse: compte.motDePasse,
-      );
-      _courrielController.text = compte.courriel;
+      _courrielController.text = courriel;
       _motDePasseController.clear();
-      _erreurConnexion = null;
+      _message = 'Ouvre le lien reçu par courriel, puis connecte-toi.';
+      _afficherRenvoi = false;
     });
   }
 
@@ -56,31 +47,78 @@ class _ConnexionPageState extends State<ConnexionPage> {
     );
   }
 
-  void _seConnecter() {
-    setState(() => _erreurConnexion = null);
+  Future<void> _seConnecter({bool renvoyerLien = false}) async {
+    if (_enCours || !_formKey.currentState!.validate()) return;
 
-    if (!_formKey.currentState!.validate()) return;
-
+    final auth = FirebaseAuth.instance;
     final courriel = _courrielController.text.trim().toLowerCase();
     final motDePasse = _motDePasseController.text;
-    final compte = _comptes[courriel];
 
-    if (compte == null || compte.motDePasse != motDePasse) {
-      setState(() {
-        _erreurConnexion = 'Courriel ou mot de passe incorrect.';
-      });
-      return;
-    }
+    setState(() {
+      _enCours = true;
+      _message = null;
+      _afficherRenvoi = false;
+    });
 
-    Navigator.pushReplacement<void, void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => AccueilPage(
-          nom: compte.nom,
-          courriel: courriel,
+    try {
+      final resultat = await auth.signInWithEmailAndPassword(
+        email: courriel,
+        password: motDePasse,
+      );
+      final utilisateur = resultat.user!;
+
+      if (!utilisateur.emailVerified) {
+        try {
+          if (renvoyerLien) await utilisateur.sendEmailVerification();
+
+          if (!mounted) return;
+
+          setState(() {
+            _afficherRenvoi = true;
+            _message = renvoyerLien
+                ? 'Nouveau lien envoyé. Vérifie aussi les courriels indésirables.'
+                : 'Vérifie ton adresse courriel avant de te connecter.';
+          });
+        } finally {
+          await auth.signOut();
+        }
+        return;
+      }
+
+      if (!mounted) return;
+
+      final nom = utilisateur.displayName?.trim();
+      _motDePasseController.clear();
+
+      Navigator.pushReplacement<void, void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => AccueilPage(
+            nom: nom == null || nom.isEmpty ? courriel.split('@').first : nom,
+            courriel: utilisateur.email ?? courriel,
+          ),
         ),
-      ),
-    );
+      );
+    } on FirebaseAuthException catch (erreur) {
+      if (!mounted) return;
+
+      setState(() {
+        _afficherRenvoi = renvoyerLien;
+        _message = switch (erreur.code) {
+          'invalid-credential' ||
+          'user-not-found' ||
+          'wrong-password' => 'Courriel ou mot de passe incorrect.',
+          'user-disabled' => 'Ce compte est désactivé.',
+          'too-many-requests' => 'Trop de tentatives. Réessaie plus tard.',
+          'network-request-failed' => 'Vérifie ta connexion Internet.',
+          _ => renvoyerLien
+              ? 'Impossible de renvoyer le lien. Réessaie.'
+              : 'Impossible de se connecter. Réessaie.',
+        };
+      });
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
   }
 
   @override
@@ -118,7 +156,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const InterrupteurTheme(),
-const SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Text('BIENVENUE', style: theme.textTheme.labelMedium),
                   const SizedBox(height: 16),
                   Text(
@@ -128,12 +166,11 @@ const SizedBox(height: 16),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Connecte-toi pour retrouver tes entraînements.',
-                  ),
+                  const Text('Connecte-toi pour retrouver tes entraînements.'),
                   const SizedBox(height: 24),
                   TextFormField(
                     controller: _courrielController,
+                    enabled: !_enCours,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
@@ -152,6 +189,7 @@ const SizedBox(height: 16),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _motDePasseController,
+                    enabled: !_enCours,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
@@ -166,24 +204,28 @@ const SizedBox(height: 16),
                     },
                     onFieldSubmitted: (_) => _seConnecter(),
                   ),
-                  if (_erreurConnexion != null) ...[
+                  if (_message != null) ...[
                     const SizedBox(height: 12),
-                    Text(
-                      _erreurConnexion!,
-                      style: TextStyle(color: couleurs.error),
-                    ),
+                    Text(_message!),
                   ],
+                  if (_afficherRenvoi)
+                    TextButton(
+                      onPressed: _enCours
+                          ? null
+                          : () => _seConnecter(renvoyerLien: true),
+                      child: const Text('Renvoyer le lien de vérification'),
+                    ),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: _seConnecter,
-                    child: const Text('Se connecter'),
+                    onPressed: _enCours ? null : () => _seConnecter(),
+                    child: Text(_enCours ? 'Connexion…' : 'Se connecter'),
                   ),
                   TextButton(
-                    onPressed: _ouvrirMotDePasseOublie,
+                    onPressed: _enCours ? null : _ouvrirMotDePasseOublie,
                     child: const Text('Mot de passe oublié ?'),
                   ),
                   TextButton(
-                    onPressed: _ouvrirInscription,
+                    onPressed: _enCours ? null : _ouvrirInscription,
                     child: const Text('Créer un compte'),
                   ),
                 ],

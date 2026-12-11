@@ -1,9 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class InscriptionPage extends StatefulWidget {
-  const InscriptionPage({super.key, required this.courrielExiste});
-
-  final bool Function(String) courrielExiste;
+  const InscriptionPage({super.key});
 
   @override
   State<InscriptionPage> createState() => _InscriptionPageState();
@@ -15,19 +14,66 @@ class _InscriptionPageState extends State<InscriptionPage> {
   final _courrielController = TextEditingController();
   final _motDePasseController = TextEditingController();
 
+  bool _enCours = false;
+  String? _message;
+
   String get _courriel => _courrielController.text.trim().toLowerCase();
 
-  void _inscrire() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _inscrire() async {
+    if (_enCours || !_formKey.currentState!.validate()) return;
 
-    Navigator.pop(
-      context,
-      (
-        nom: _nomController.text.trim(),
-        courriel: _courriel,
-        motDePasse: _motDePasseController.text,
-      ),
-    );
+    final auth = FirebaseAuth.instance;
+    final nom = _nomController.text.trim();
+    final courriel = _courriel;
+    final motDePasse = _motDePasseController.text;
+
+    setState(() {
+      _enCours = true;
+      _message = null;
+    });
+
+    var compteCree = false;
+
+    try {
+      final resultat = await auth.createUserWithEmailAndPassword(
+        email: courriel,
+        password: motDePasse,
+      );
+      compteCree = true;
+
+      final utilisateur = resultat.user!;
+      try {
+        await utilisateur.updateDisplayName(nom);
+        await utilisateur.sendEmailVerification();
+      } finally {
+        await auth.signOut();
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Compte créé. Vérifie ta boîte de courriels.'),
+        ),
+      );
+      Navigator.pop(context, courriel);
+    } on FirebaseAuthException catch (erreur) {
+      if (!mounted) return;
+
+      setState(() {
+        _message = compteCree
+            ? 'Compte créé. Retourne à la connexion pour renvoyer le lien.'
+            : switch (erreur.code) {
+                'email-already-in-use' => 'Ce courriel est déjà utilisé.',
+                'invalid-email' => 'Entre un courriel valide.',
+                'weak-password' => 'Choisis un mot de passe plus fort.',
+                'network-request-failed' => 'Vérifie ta connexion Internet.',
+                _ => 'Impossible de créer le compte. Réessaie.',
+              };
+      });
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
   }
 
   @override
@@ -58,6 +104,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   const SizedBox(height: 24),
                   TextFormField(
                     controller: _nomController,
+                    enabled: !_enCours,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
@@ -74,6 +121,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _courrielController,
+                    enabled: !_enCours,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
@@ -85,15 +133,13 @@ class _InscriptionPageState extends State<InscriptionPage> {
                           .hasMatch(_courriel)) {
                         return 'Entre un courriel valide.';
                       }
-                      if (widget.courrielExiste(_courriel)) {
-                        return 'Ce courriel est déjà utilisé.';
-                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _motDePasseController,
+                    enabled: !_enCours,
                     obscureText: true,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
@@ -109,6 +155,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    enabled: !_enCours,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
@@ -123,13 +170,20 @@ class _InscriptionPageState extends State<InscriptionPage> {
                     },
                     onFieldSubmitted: (_) => _inscrire(),
                   ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _message!,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: _inscrire,
-                    child: const Text('S’inscrire'),
+                    onPressed: _enCours ? null : _inscrire,
+                    child: Text(_enCours ? 'Création en cours…' : 'S’inscrire'),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: _enCours ? null : () => Navigator.pop(context),
                     child: const Text('Déjà un compte ? Se connecter'),
                   ),
                 ],
