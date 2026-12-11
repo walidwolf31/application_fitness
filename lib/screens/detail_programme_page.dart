@@ -12,19 +12,39 @@ typedef _Exercice = ({
 });
 
 class DetailProgrammePage extends StatelessWidget {
-  const DetailProgrammePage({super.key, required this.nom});
+  const DetailProgrammePage({
+    super.key,
+    required this.nom,
+    this.exercicesPredefinis,
+  });
 
   final String nom;
+  final List<String>? exercicesPredefinis;
+
+  static const _seancesPriseDeMasse = <String, List<String>>{
+    'Haut du corps': [
+      'Développé couché avec haltères',
+      'Rowing avec haltères',
+      'Développé épaules',
+      'Curl avec haltères',
+    ],
+    'Bas du corps': [
+      'Squat',
+      'Fentes arrière',
+      'Pont fessier',
+    ],
+    'Corps entier': [
+      'Squat',
+      'Pompes',
+      'Tirage vertical',
+      'Élévations latérales',
+    ],
+  };
 
   static const _parcours = <String, List<String>>{
     'haut du corps': ['Pompes', 'Rowing avec haltères', 'Curl avec haltères'],
     'bas du corps': ['Squat', 'Fentes arrière', 'Pont fessier'],
     'cardio': ['Jumping jacks', 'Montées de genoux'],
-    'prise de masse': [
-      'Développé couché avec haltères',
-      'Rowing avec haltères',
-      'Développé épaules',
-    ],
     'perte de poids': ['Squat', 'Pompes inclinées', 'Fentes arrière'],
     'force': ['Squat', 'Développé couché avec haltères', 'Rowing avec haltères'],
   };
@@ -40,7 +60,7 @@ class DetailProgrammePage extends StatelessWidget {
   }
 
   void _demarrer(BuildContext context, List<_Exercice> exercices) {
-    final navigator = Navigator.of(context);
+    final navigateur = Navigator.of(context);
     final routeProgramme = ModalRoute.of(context)!;
 
     void ouvrirEtape(int index) {
@@ -50,12 +70,12 @@ class DetailProgrammePage extends StatelessWidget {
         numero: index + 1,
         total: exercices.length,
         suivant: dernier ? null : () => ouvrirEtape(index + 1),
-        retour: () => navigator.popUntil(
+        retour: () => navigateur.popUntil(
           (route) => identical(route, routeProgramme),
         ),
       );
 
-      navigator.pushAndRemoveUntil<void>(
+      navigateur.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
           builder: (_) => _fiche(exercices[index], etape: etape),
         ),
@@ -68,7 +88,14 @@ class DetailProgrammePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final noms = _parcours[nom.trim().toLowerCase()] ?? const <String>[];
+    final nomNormalise = nom.trim().toLowerCase();
+    final afficheChoixSeances =
+        nomNormalise == 'prise de masse' && exercicesPredefinis == null;
+
+    final noms = exercicesPredefinis ??
+        _parcours[nomNormalise] ??
+        const <String>[];
+
     final exercicesParNom = <String, _Exercice>{
       for (final exercice in catalogueExercices) exercice.nom: exercice,
     };
@@ -79,37 +106,65 @@ class DetailProgrammePage extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: exercices.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Aucun exercice associé à ce programme.'),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () => _demarrer(context, exercices),
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('Démarrer le programme'),
-                    ),
-                    const SizedBox(height: 16),
-                    for (final (index, exercice) in exercices.indexed)
-                      Card(
-                        child: ListTile(
-                          leading: CircleAvatar(child: Text('${index + 1}')),
-                          title: Text(exercice.nom),
-                          subtitle: Text(exercice.groupe),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => _fiche(exercice),
-                            ),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              if (afficheChoixSeances) ...[
+                Text(
+                  'Choisis ta séance',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 16),
+                for (final (index, seance)
+                    in _seancesPriseDeMasse.entries.indexed)
+                  Card(
+                    child: ListTile(
+                      leading: CircleAvatar(child: Text('${index + 1}')),
+                      title: Text(seance.key),
+                      subtitle: Text('${seance.value.length} exercices'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => DetailProgrammePage(
+                            nom: seance.key,
+                            exercicesPredefinis: seance.value,
                           ),
                         ),
                       ),
-                  ],
+                    ),
+                  ),
+              ] else if (exercices.isEmpty)
+                const Text('Aucun exercice associé à ce programme.')
+              else ...[
+                FilledButton.icon(
+                  onPressed: () => _demarrer(context, exercices),
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(
+                    exercicesPredefinis == null
+                        ? 'Démarrer le programme'
+                        : 'Démarrer la séance',
+                  ),
                 ),
+                const SizedBox(height: 16),
+                for (final (index, exercice) in exercices.indexed)
+                  Card(
+                    child: ListTile(
+                      leading: CircleAvatar(child: Text('${index + 1}')),
+                      title: Text(exercice.nom),
+                      subtitle: Text(exercice.groupe),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => _fiche(exercice),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
         ),
       ),
     );

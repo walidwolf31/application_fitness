@@ -80,41 +80,58 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
   actions: const [BoutonAccueil()],
 ),
       
-      body: _programmes.isEmpty
-          ? const Center(child: Text('Aucun programme'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _programmes.length,
-              itemBuilder: (context, index) {
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.fitness_center),
-                    onTap: () => Navigator.push<void>(
-  context,
-  MaterialPageRoute<void>(
-    builder: (_) => DetailProgrammePage(nom: _programmes[index]),
-  ),
-),
-                    title: Text(_programmes[index]),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          tooltip: 'Modifier le programme',
-                          onPressed: () => _modifierProgramme(index),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          tooltip: 'Supprimer le programme',
-                          onPressed: () => _supprimerProgramme(index),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+      body: ListView(
+  padding: const EdgeInsets.all(16),
+  children: [
+    if (!_programmes.any(
+      (nom) => nom.trim().toLowerCase() == 'prise de masse',
+    ))
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.fitness_center),
+          title: const Text('Prise de masse'),
+          subtitle: const Text('Programme prédéfini · 3 séances'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => const DetailProgrammePage(
+                nom: 'Prise de masse',
+              ),
             ),
+          ),
+        ),
+      ),
+    for (final (index, nom) in _programmes.indexed)
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.fitness_center),
+          title: Text(nom),
+          onTap: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => DetailProgrammePage(nom: nom),
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.edit),
+                tooltip: 'Modifier le programme',
+                onPressed: () => _modifierProgramme(index),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: 'Supprimer le programme',
+                onPressed: () => _supprimerProgramme(index),
+              ),
+            ],
+          ),
+        ),
+      ),
+  ],
+),
       floatingActionButton: FloatingActionButton(
         onPressed: _ajouterProgramme,
         tooltip: 'Ajouter un programme',
