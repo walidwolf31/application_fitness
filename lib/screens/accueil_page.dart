@@ -82,6 +82,7 @@ class _AccueilPageState extends State<AccueilPage> {
           },
         ),
         actions: [
+          const InterrupteurTheme(compact: true),
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Mon profil',
@@ -109,7 +110,7 @@ class _AccueilPageState extends State<AccueilPage> {
               const SizedBox(height: 12),
               const Text('Prêt pour l’entraînement ?'),
               const SizedBox(height: 12),
-const InterrupteurTheme(),
+
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(20),
