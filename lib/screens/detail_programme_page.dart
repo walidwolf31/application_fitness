@@ -16,10 +16,13 @@ class DetailProgrammePage extends StatelessWidget {
     super.key,
     required this.nom,
     this.exercicesPredefinis,
+    this.objectifs = const {},
   });
 
   final String nom;
   final List<String>? exercicesPredefinis;
+  final Map<String, ({int series, int repetitions})> objectifs;
+
 
   static const _seancesPriseDeMasse = <String, List<String>>{
     'Haut du corps': [
@@ -67,15 +70,20 @@ static const _seancesPerteDeGras = <String, List<String>>{
     'force': ['Squat', 'Développé couché avec haltères', 'Rowing avec haltères'],
   };
 
-  ExercicePage _fiche(_Exercice exercice, {EtapeProgramme? etape}) {
+    ExercicePage _fiche(_Exercice exercice, {EtapeProgramme? etape}) {
+    final objectif = objectifs[exercice.nom];
+
     return ExercicePage(
       nom: exercice.nom,
       groupe: exercice.groupe,
       description: exercice.description,
       consignes: exercice.consignes,
       etapeProgramme: etape,
+      series: objectif?.series ?? 3,
+      repetitions: objectif?.repetitions ?? 12,
     );
   }
+
 
   void _demarrer(BuildContext context, List<_Exercice> exercices) {
     final navigateur = Navigator.of(context);
