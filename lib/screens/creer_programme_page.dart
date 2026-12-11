@@ -157,7 +157,6 @@ class _CreerProgrammePageState extends State<CreerProgrammePage> {
 
         final repos = 10 * poids + 6.25 * tailleCm - 5 * age + _sexe!.constante;
     final maintien = repos * _activite.facteur;
-    final caloriesMaintien = (maintien / 50).round() * 50;
 
         final variation = cible - poids;
     final ajustement = variation * 7700 / (semaines * 7);
