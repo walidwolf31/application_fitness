@@ -41,6 +41,24 @@ class DetailProgrammePage extends StatelessWidget {
     ],
   };
 
+static const _seancesPerteDeGras = <String, List<String>>{
+  'Renforcement complet': [
+    'Squat',
+    'Pompes inclinées',
+    'Rowing avec haltères',
+    'Pont fessier',
+  ],
+  'Cardio': [
+    'Jumping jacks',
+    'Montées de genoux',
+  ],
+  'Renforcement + cardio': [
+    'Fentes arrière',
+    'Pompes',
+    'Rowing à un bras',
+    'Jumping jacks',
+  ],
+};
   static const _parcours = <String, List<String>>{
     'haut du corps': ['Pompes', 'Rowing avec haltères', 'Curl avec haltères'],
     'bas du corps': ['Squat', 'Fentes arrière', 'Pont fessier'],
@@ -89,8 +107,11 @@ class DetailProgrammePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nomNormalise = nom.trim().toLowerCase();
-    final afficheChoixSeances =
-        nomNormalise == 'prise de masse' && exercicesPredefinis == null;
+    final seancesDuProgramme = switch (nomNormalise) {
+  'prise de masse' => _seancesPriseDeMasse,
+  'perte de gras' => _seancesPerteDeGras,
+  _ => null,
+};
 
     final noms = exercicesPredefinis ??
         _parcours[nomNormalise] ??
@@ -109,14 +130,14 @@ class DetailProgrammePage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              if (afficheChoixSeances) ...[
+              if (seancesDuProgramme != null && exercicesPredefinis == null) ...[
                 Text(
                   'Choisis ta séance',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 16),
                 for (final (index, seance)
-                    in _seancesPriseDeMasse.entries.indexed)
+                    in seancesDuProgramme.entries.indexed)
                   Card(
                     child: ListTile(
                       leading: CircleAvatar(child: Text('${index + 1}')),

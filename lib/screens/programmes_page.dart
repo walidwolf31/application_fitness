@@ -102,6 +102,23 @@ class _ProgrammesPageState extends State<ProgrammesPage> {
           ),
         ),
       ),
+      if (!_programmes.any(
+  (nom) => nom.trim().toLowerCase() == 'perte de gras',
+))
+  Card(
+    child: ListTile(
+      leading: const Icon(Icons.directions_run),
+      title: const Text('Perte de gras'),
+      subtitle: const Text('Programme prédéfini · 3 séances'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const DetailProgrammePage(nom: 'Perte de gras'),
+        ),
+      ),
+    ),
+  ),
     for (final (index, nom) in _programmes.indexed)
       Card(
         child: ListTile(
