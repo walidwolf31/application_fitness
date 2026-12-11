@@ -1,11 +1,15 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-import 'services/theme_fitness.dart';
-import 'screens/fond_vegeta.dart';
-import 'screens/demarrage_page.dart';
+import 'firebase_options.dart';
 import 'screens/connexion_page.dart';
+import 'screens/demarrage_page.dart';
+import 'screens/fond_vegeta.dart';
+import 'services/theme_fitness.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: firebaseWebOptions);
   runApp(const FitnessApp());
 }
 
@@ -37,6 +41,7 @@ class FitnessApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fitness',
       debugShowCheckedModeBanner: false,
+      themeMode: mode,
       theme: ThemeData(
         colorScheme: couleurs,
         scaffoldBackgroundColor: Colors.transparent,
@@ -49,24 +54,23 @@ class FitnessApp extends StatelessWidget {
           foregroundColor: bleuPetrole,
         ),
       ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: vertClair,
+          brightness: Brightness.dark,
+        ),
+        scaffoldBackgroundColor: Colors.transparent,
+      ),
       builder: (context, child) {
+        final modeSombre = Theme.of(context).brightness == Brightness.dark;
+
         return ColoredBox(
-          color: Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF121719)
-    : fondClair,
+          color: modeSombre ? const Color(0xFF121719) : fondClair,
           child: FondVegeta(child: child ?? const SizedBox.shrink()),
         );
       },
       home: const DemarragePage(),
       routes: {'/connexion': (_) => const ConnexionPage()},
-      themeMode: mode,
-darkTheme: ThemeData(
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFFBEF264),
-    brightness: Brightness.dark,
-  ),
-  scaffoldBackgroundColor: Colors.transparent,
-),
     );
   }
 }
